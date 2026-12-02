@@ -1,0 +1,20 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+*.iml
+captures/
+models/
+
+# Inactive first-pass native Android prototype kept only in the local workspace.
+/app/
+/gradle/
+/build.gradle.kts
+/settings.gradle.kts
+/gradle.properties
+/gradlew
+/gradlew.bat
+
+# This test currently targets Android only.
+/mobile/ios/
+/mobile/Gemfile

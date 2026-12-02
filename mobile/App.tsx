@@ -1,0 +1,147 @@
+import React, {useEffect, useState} from 'react';
+import {
+  Button,
+  NativeEventEmitter,
+  NativeModules,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+
+type DatState = {
+  registrationState: string;
+  deviceCount: number;
+  sessionState: string;
+  mockDeviceReady: boolean;
+  isSettingUpMock: boolean;
+  canStartSession: boolean;
+  canStopSession: boolean;
+  message: string;
+  error?: string;
+};
+
+type DatNativeModule = {
+  getState(): Promise<DatState>;
+  setupMockDevice(): Promise<DatState>;
+  startSession(): Promise<boolean>;
+  stopSession(): Promise<boolean>;
+  addListener(eventName: string): void;
+  removeListeners(count: number): void;
+};
+
+const DatModule = NativeModules.DatModule as DatNativeModule | undefined;
+
+const initialState: DatState = {
+  registrationState: 'UNAVAILABLE',
+  deviceCount: 0,
+  sessionState: 'IDLE',
+  mockDeviceReady: false,
+  isSettingUpMock: false,
+  canStartSession: false,
+  canStopSession: false,
+  message: 'Loading DAT bridge...',
+};
+
+function App() {
+  const [state, setState] = useState(initialState);
+
+  function showError(reason: unknown) {
+    const message = reason instanceof Error ? reason.message : String(reason);
+    setState(current => ({...current, error: message}));
+  }
+
+  useEffect(() => {
+    if (!DatModule) {
+      setState(current => ({
+        ...current,
+        message: 'DAT native bridge is unavailable.',
+        error: 'Run the Android build instead of a web preview.',
+      }));
+      return;
+    }
+
+    DatModule.getState().then(setState).catch(showError);
+    const events = new NativeEventEmitter(DatModule);
+    const subscription = events.addListener('DatStateChanged', nextState => {
+      setState(nextState as DatState);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.container}>
+        <Text style={styles.title}>FieldCapture</Text>
+        <Text style={styles.subtitle}>React Native + DAT 1.0.1</Text>
+
+        <View style={styles.statusBlock}>
+          <Status label="Registration" value={state.registrationState} />
+          <Status label="Devices" value={String(state.deviceCount)} />
+          <Status label="Session" value={state.sessionState} />
+        </View>
+
+        <Text style={styles.message}>{state.message}</Text>
+        {state.error ? <Text style={styles.error}>{state.error}</Text> : null}
+
+        <View style={styles.button}>
+          <Button
+            title={state.isSettingUpMock ? 'Setting up...' : 'Set up mock glasses'}
+            disabled={state.mockDeviceReady || state.isSettingUpMock}
+            onPress={() => DatModule?.setupMockDevice().catch(showError)}
+          />
+        </View>
+
+        <View style={styles.actions}>
+          <View style={styles.actionButton}>
+            <Button
+              title="Start"
+              disabled={!state.canStartSession}
+              onPress={() => DatModule?.startSession().catch(showError)}
+            />
+          </View>
+          <View style={styles.actionButton}>
+            <Button
+              title="Stop"
+              disabled={!state.canStopSession}
+              onPress={() => DatModule?.stopSession().catch(showError)}
+            />
+          </View>
+        </View>
+
+        <Text style={styles.note}>
+          This slice proves the React Native bridge and mock DAT session only.
+        </Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function Status({label, value}: {label: string; value: string}) {
+  return (
+    <View style={styles.statusRow}>
+      <Text>{label}:</Text>
+      <Text style={styles.statusValue}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {flex: 1, backgroundColor: '#ffffff'},
+  container: {flex: 1, padding: 24, gap: 12},
+  title: {fontSize: 28, fontWeight: '600'},
+  subtitle: {color: '#555555'},
+  statusBlock: {marginTop: 12, gap: 8},
+  statusRow: {flexDirection: 'row', justifyContent: 'space-between'},
+  statusValue: {fontWeight: '600'},
+  message: {marginTop: 8},
+  error: {color: '#b00020'},
+  button: {marginTop: 8},
+  actions: {flexDirection: 'row', gap: 12},
+  actionButton: {flex: 1},
+  note: {marginTop: 8, color: '#666666', fontSize: 12},
+});
+
+export default App;

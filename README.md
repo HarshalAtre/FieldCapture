@@ -1,0 +1,85 @@
+# FieldCapture
+
+FieldCapture is an Android prototype that turns a technician's hands-free walkthrough into a
+structured job record. It uses Meta's Wearables Device Access Toolkit (DAT) and Mock Device Kit.
+
+## Active implementation
+
+The active app is the React Native project in [`mobile/`](mobile/README.md):
+
+- React Native 0.88 with TypeScript for the screen and app workflow.
+- A small Kotlin bridge for native DAT calls.
+- DAT 1.0.1 and Mock Device Kit.
+
+The repository keeps mobile code under `mobile/` so later local-server and evaluation tools can live
+beside it without mixing JavaScript, Python, and dataset files.
+
+## Constraints
+
+- The project must cost **$0** to build and run.
+- No paid APIs or trials that can begin charging.
+- Code should stay small and easy to explain in a live review.
+- Real evaluation images will be captured by the project owner; no generated or fake test data.
+
+## Current review slice
+
+Implemented in React Native:
+
+- DAT initialization through a Kotlin native module.
+- Mock Device Kit setup for simulated Ray-Ban Meta glasses.
+- Registration, device count, messages, and session state sent to TypeScript as events.
+- Start and stop controls in the React Native screen.
+- A directly installable, non-debuggable Android release APK.
+
+Not implemented yet:
+
+- Camera streaming or capture.
+- Pause/resume behavior.
+- Voice commands.
+- Frame quality checks.
+- Offline upload queue, extraction, job JSON, or line items.
+
+## Build the React Native app
+
+Requirements:
+
+- Node.js 22 or newer.
+- Android Studio with Android SDK 36.
+- JDK 17 or newer.
+
+```powershell
+cd D:\Cozmo_Ai\mobile
+npm install
+npm run lint
+npm test -- --runInBand
+npm run build:android
+```
+
+The release APK is written to:
+
+```text
+mobile/android/app/build/outputs/apk/release/app-release.apk
+```
+
+This test APK uses the standard local Android debug certificate. It is suitable for direct testing
+but not for an app store.
+
+## Why DAT 1.0.1?
+
+The assignment requests DAT 1.0. Version 1.0.1 stays on that API line while including fixes for
+stream corruption and performance problems present in 1.0.0.
+
+## AI and SDK guidance used
+
+- OpenAI Codex: project scaffolding, React Native conversion, Kotlin bridge, build verification, and
+  documentation.
+- Meta's official `getting-started`, `permissions-registration`, `mockdevice-testing`, and
+  `session-lifecycle` SDK guidance: DAT setup and lifecycle behavior.
+
+## Review workflow
+
+1. Implement a small feature.
+2. Build and test it.
+3. Present the changes for review.
+4. Apply requested corrections.
+5. Commit only after approval.
