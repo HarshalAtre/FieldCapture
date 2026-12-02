@@ -10,6 +10,10 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.modules.core.DeviceEventManagerModule
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.meta.wearable.dat.camera.Camera
 import com.meta.wearable.dat.camera.Stream
 import com.meta.wearable.dat.camera.addCamera
@@ -41,12 +45,15 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 class DatModule(
     private val context: ReactApplicationContext,
 ) : ReactContextBaseJavaModule(context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mockDeviceKit = MockDeviceKit.getInstance(context.applicationContext)
+    private val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
     private var registrationState = RegistrationState.UNAVAILABLE
     private var deviceCount = 0
@@ -70,6 +77,10 @@ class DatModule(
     private var brightnessScore = -1.0
     private var blurScore = -1.0
     private var framingScore = -1.0
+    private var extractionStatus = "NOT_STARTED"
+    private var ocrText = ""
+    private var ocrLinesJson = "[]"
+    private var ocrId = 0
     private var message = "Set up the mock glasses to begin."
     private var error: String? = null
     private var listenerCount = 0
@@ -192,7 +203,7 @@ class DatModule(
     }
 
     @ReactMethod
-    fun captureFrame(promise: Promise) {
+    fun captureFrame(captureType: String, promise: Promise) {
         val activeStream = stream
         if (activeStream == null || streamState != StreamState.STREAMING || isCapturing) {
             promise.reject("CAMERA_NOT_READY", "Wait for the camera stream before capturing.")
@@ -227,6 +238,27 @@ class DatModule(
                             }
                             message = qualityMessage
                             emitState()
+
+                            if (captureType == "nameplate") {
+                                if (quality.issues.isEmpty()) {
+                                    extractionStatus = "RUNNING"
+                                    message = "Reading nameplate text on-device..."
+                                    emitState()
+                                    val ocr = recognizeText(photo)
+                                    ocrText = ocr.text
+                                    ocrLinesJson = ocr.linesJson
+                                    ocrId += 1
+                                    extractionStatus = if (ocrText.isBlank()) "NO_TEXT" else "DONE"
+                                    message = if (ocrText.isBlank()) {
+                                        "No nameplate text found. Try a closer retake."
+                                    } else {
+                                        "Nameplate text extracted."
+                                    }
+                                    emitState()
+                                } else {
+                                    extractionStatus = "WAITING_FOR_RETAKE"
+                                }
+                            }
                             promise.resolve(lastCaptureUri)
                         } catch (exception: Exception) {
                             isCapturing = false
@@ -430,7 +462,7 @@ class DatModule(
         activeSession
             .addCamera(
                 StreamConfiguration(
-                    videoQuality = VideoQuality.LOW,
+                    videoQuality = VideoQuality.MEDIUM,
                     frameRate = 7,
                 ),
             )
@@ -654,6 +686,33 @@ class DatModule(
         QualityResult(brightness, blur, framing, issues)
     }
 
+    private suspend fun recognizeText(photo: PhotoData): OcrResult = withContext(Dispatchers.IO) {
+        val bitmap = when (photo) {
+            is PhotoData.Bitmap -> photo.bitmap
+            is PhotoData.HEIC -> {
+                val buffer = photo.data.duplicate().apply { rewind() }
+                val bytes = ByteArray(buffer.remaining())
+                buffer.get(bytes)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }
+        } ?: return@withContext OcrResult("", "[]")
+
+        val result = Tasks.await(textRecognizer.process(InputImage.fromBitmap(bitmap, 0)))
+        val lines = JSONArray()
+        result.textBlocks.flatMap { it.lines }.forEach { line ->
+            val box = line.boundingBox ?: return@forEach
+            lines.put(
+                JSONObject()
+                    .put("text", line.text)
+                    .put("left", box.left)
+                    .put("top", box.top)
+                    .put("right", box.right)
+                    .put("bottom", box.bottom),
+            )
+        }
+        OcrResult(result.text.trim(), lines.toString())
+    }
+
     private fun clearCameraState() {
         streamStateJob?.cancel()
         streamErrorJob?.cancel()
@@ -694,6 +753,10 @@ class DatModule(
         putDouble("brightnessScore", brightnessScore)
         putDouble("blurScore", blurScore)
         putDouble("framingScore", framingScore)
+        putString("extractionStatus", extractionStatus)
+        putString("ocrText", ocrText)
+        putString("ocrLinesJson", ocrLinesJson)
+        putInt("ocrId", ocrId)
         putBoolean(
             "canSimulateDisconnect",
             !connectionDropped &&
@@ -724,6 +787,7 @@ class DatModule(
         camera?.stop()
         session?.stop()
         mockDeviceKit.disable()
+        textRecognizer.close()
         scope.cancel()
         super.invalidate()
     }
@@ -742,5 +806,10 @@ class DatModule(
         val blur: Double,
         val framing: Double,
         val issues: List<String>,
+    )
+
+    private data class OcrResult(
+        val text: String,
+        val linesJson: String,
     )
 }

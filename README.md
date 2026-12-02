@@ -32,11 +32,13 @@ Implemented in React Native:
 - Phone camera routed through Mock Device Kit with in-stream photo capture.
 - Three DAT Speech commands using the phone microphone with automatic capture actions.
 - On-device brightness, blur, and center-framing checks with retake guidance.
+- Offline ML Kit nameplate OCR with positioned field parsing, confidence scores, and multi-capture
+  consensus.
 - A directly installable, non-debuggable Android release APK.
 
 Not implemented yet:
 
-- Offline upload queue, extraction, job JSON, or line items.
+- Damage extraction, offline upload queue, job JSON, or line items.
 
 ## Build the React Native app
 
@@ -91,6 +93,18 @@ parser accepts a few common variants such as “name plate” and “name left.�
 - Less than `18%` of edge detail in the center region: subject is badly framed.
 
 These are provisional values. They will be tuned against the required 40-frame evaluation set.
+
+## Vision model and cost
+
+Nameplates use the bundled ML Kit Latin Text Recognition model. It runs on the phone, is available
+without a network download, needs no API key, and costs **$0 per job**. TypeScript maps positioned
+OCR lines to make, model, serial number, and manufacture date, with a confidence score for every
+field. Missing fields are combined across accepted retakes.
+
+Preliminary manual testing is not the final evaluation: individual fields were detected correctly in
+roughly 6 of 10 ordinary full-label attempts, while a sharp, close, well-framed capture extracted all
+four required fields in one attempt. Formal accuracy will be reported only after the 40-frame test
+set exists.
 
 ## Review workflow
 

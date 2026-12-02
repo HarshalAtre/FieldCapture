@@ -122,6 +122,7 @@ dependencies {
         exclude group: "com.facebook.fresco", module: "fbcore"
     }
     implementation("com.meta.wearable:mwdat-speech:1.0.1")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.meta.wearable:mwdat-mockdevice:1.0.1") {
         exclude group: "com.facebook.fresco", module: "fbcore"
     }

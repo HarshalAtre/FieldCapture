@@ -22,10 +22,11 @@ Everything in this prototype is free to build and run. No paid API or trial is c
 - Stream the phone camera through Mock Device Kit and capture frames locally.
 - Recognize the three field commands through DAT Speech and parse them in TypeScript.
 - Reject dark, blurry, or badly centered captures before extraction.
+- Extract nameplate fields offline with bundled ML Kit OCR and combine evidence across retakes.
 - Build a directly installable Android release APK.
 - Initialize React Native before DAT so both SDKs share SoLoader safely.
 
-Extraction, persistence, and job records are not included in
+Damage extraction, persistence, and job records are not included in
 this slice.
 
 ## Commands

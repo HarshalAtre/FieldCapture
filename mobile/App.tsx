@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Button,
   Image,
@@ -39,6 +39,10 @@ type DatState = {
   brightnessScore: number;
   blurScore: number;
   framingScore: number;
+  extractionStatus: string;
+  ocrText: string;
+  ocrLinesJson: string;
+  ocrId: number;
   canStopSession: boolean;
   message: string;
   error?: string;
@@ -52,7 +56,7 @@ type DatNativeModule = {
   resumeSession(): Promise<boolean>;
   simulateDisconnect(): Promise<boolean>;
   recoverConnection(): Promise<boolean>;
-  captureFrame(): Promise<string>;
+  captureFrame(captureType: string): Promise<string>;
   stopSession(): Promise<boolean>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
@@ -84,6 +88,10 @@ const initialState: DatState = {
   brightnessScore: -1,
   blurScore: -1,
   framingScore: -1,
+  extractionStatus: 'NOT_STARTED',
+  ocrText: '',
+  ocrLinesJson: '[]',
+  ocrId: 0,
   canStopSession: false,
   message: 'Loading DAT bridge...',
 };
@@ -91,7 +99,13 @@ const initialState: DatState = {
 function App() {
   const [state, setState] = useState(initialState);
   const [lastCommand, setLastCommand] = useState<ParsedCommand>();
+  const [nameplateAttempts, setNameplateAttempts] = useState<NameplateExtraction[]>([]);
+  const nameplate = useMemo(
+    () => combineNameplateAttempts(nameplateAttempts),
+    [nameplateAttempts],
+  );
   const handledTranscriptId = useRef(0);
+  const handledOcrId = useRef(0);
 
   const showError = useCallback((reason: unknown) => {
     const message = reason instanceof Error ? reason.message : String(reason);
@@ -168,9 +182,20 @@ function App() {
     setLastCommand(command);
 
     if (command.type === 'capture_nameplate' || command.type === 'capture_damage') {
-      DatModule?.captureFrame().catch(showError);
+      const captureType =
+        command.type === 'capture_nameplate' ? 'nameplate' : 'damage';
+      DatModule?.captureFrame(captureType).catch(showError);
     }
   }, [state.transcriptId, state.lastTranscript, state.transcriptConfidence, showError]);
+
+  useEffect(() => {
+    if (state.ocrId === 0 || state.ocrId <= handledOcrId.current) {
+      return;
+    }
+    handledOcrId.current = state.ocrId;
+    const attempt = parseNameplate(state.ocrText, state.ocrLinesJson);
+    setNameplateAttempts(current => [...current, attempt]);
+  }, [state.ocrId, state.ocrText, state.ocrLinesJson]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -254,9 +279,9 @@ function App() {
 
         <View style={styles.button}>
           <Button
-            title={state.isCapturing ? 'Capturing...' : 'Capture frame'}
+            title={state.isCapturing ? 'Capturing...' : 'Capture nameplate'}
             disabled={!state.canCapture}
-            onPress={() => DatModule?.captureFrame().catch(showError)}
+            onPress={() => DatModule?.captureFrame('nameplate').catch(showError)}
           />
         </View>
 
@@ -285,6 +310,28 @@ function App() {
           <View style={styles.captureBlock}>
             <Image source={{uri: state.lastCaptureUri}} style={styles.capture} />
             <Text>Captured frames: {state.captureCount}</Text>
+          </View>
+        ) : null}
+
+        {state.extractionStatus !== 'NOT_STARTED' ? (
+          <View style={styles.commandBlock}>
+            <Text style={styles.commandTitle}>
+              Nameplate extraction: {state.extractionStatus}
+            </Text>
+            {nameplate ? (
+              <>
+                {nameplate.needsRetake ? (
+                  <Text style={styles.qualityRetake}>
+                    Move closer and retake: missing {nameplate.missingFields.join(', ')}.
+                  </Text>
+                ) : null}
+                <Text>Combined accepted captures: {nameplate.attempts}</Text>
+                <Text style={styles.commandJson}>
+                  {JSON.stringify(nameplate, null, 2)}
+                </Text>
+              </>
+            ) : null}
+            {state.ocrText ? <Text>OCR: {state.ocrText}</Text> : null}
           </View>
         ) : null}
 
@@ -407,4 +454,184 @@ function parseVoiceCommand(transcript: string, confidence: number): ParsedComman
   }
 
   return {type: 'unknown', confidence: roundedConfidence, text};
+}
+
+type ExtractedField = {value: string | null; confidence: number};
+
+type NameplateExtraction = {
+  make: ExtractedField;
+  model: ExtractedField;
+  serialNumber: ExtractedField;
+  manufactureDate: ExtractedField;
+  needsRetake: boolean;
+  missingFields: string[];
+  attempts: number;
+};
+
+type OcrLine = {
+  text: string;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+
+function parseNameplate(text: string, linesJson: string): NameplateExtraction {
+  let lines: OcrLine[] = [];
+  try {
+    lines = JSON.parse(linesJson) as OcrLine[];
+  } catch {
+    lines = [];
+  }
+
+  const empty = (): ExtractedField => ({value: null, confidence: 0});
+  const isUsefulValue = (value: string) =>
+    /[a-z0-9]/i.test(value) &&
+    !/^(model|amps|charge|source|frequency|phase|dimensions|serial|ser\.?\s*no)$/i.test(
+      value,
+    );
+
+  const fieldBeside = (labelPattern: RegExp): ExtractedField => {
+    const label = lines.find(line => labelPattern.test(line.text.trim()));
+    if (!label) {
+      return empty();
+    }
+
+    const inline = label.text.replace(labelPattern, '').trim();
+    if (isUsefulValue(inline)) {
+      return {value: inline, confidence: 0.9};
+    }
+
+    const labelCenter = (label.top + label.bottom) / 2;
+    const labelHeight = Math.max(1, label.bottom - label.top);
+    const beside = lines
+      .filter(candidate => {
+        if (candidate === label || candidate.left < label.right - 20) {
+          return false;
+        }
+        const candidateCenter = (candidate.top + candidate.bottom) / 2;
+        const candidateHeight = Math.max(1, candidate.bottom - candidate.top);
+        return (
+          Math.abs(candidateCenter - labelCenter) <=
+            Math.max(labelHeight, candidateHeight) &&
+          isUsefulValue(candidate.text.trim())
+        );
+      })
+      .sort((a, b) => a.left - b.left)[0];
+
+    return beside
+      ? {value: beside.text.trim(), confidence: 0.85}
+      : empty();
+  };
+
+  const modelLabel = /^model(?:\s*(?:no|number))?\.?\s*[:#-]?\s*/i;
+  const serialLabel =
+    /^(?:ser(?:ial)?\s*(?:no|number)?|s\/n)\.?\s*[:#-]?\s*/i;
+  const manufactureLabel =
+    /^(?:manufactured?|mfg)(?:\s*date)?\.?\s*[:#-]?\s*/i;
+
+  const model = fieldBeside(modelLabel);
+  const serialNumber = fieldBeside(serialLabel);
+  let manufactureDate = fieldBeside(manufactureLabel);
+
+  if (!manufactureDate.value) {
+    const date = text.match(/\b(?:19|20)\d{2}(?:[-/.](?:0?[1-9]|1[0-2]))?(?:[-/.]\d{1,2})?\b/);
+    if (date) {
+      manufactureDate = {value: date[0], confidence: 0.65};
+    }
+  }
+
+  const excludedBrandWords =
+    /model|amps|charge|source|frequency|phase|dimensions|serial|pressure|clearance|household|refrigerator/i;
+  const brandLine = lines.find(line => {
+    const value = line.text.trim();
+    return (
+      /^[A-Z][A-Z &.-]{1,19}$/.test(value) &&
+      !excludedBrandWords.test(value)
+    );
+  });
+  const make = brandLine
+    ? {value: brandLine.text.trim(), confidence: 0.75}
+    : empty();
+
+  const missingFields = [
+    !make.value ? 'make' : null,
+    !model.value ? 'model' : null,
+    !serialNumber.value ? 'serial number' : null,
+    !manufactureDate.value ? 'manufacture date' : null,
+  ].filter((field): field is string => field !== null);
+
+  return {
+    make,
+    model,
+    serialNumber,
+    manufactureDate,
+    needsRetake: missingFields.length > 0,
+    missingFields,
+    attempts: 1,
+  };
+}
+
+function combineNameplateAttempts(
+  attempts: NameplateExtraction[],
+): NameplateExtraction | undefined {
+  if (attempts.length === 0) {
+    return undefined;
+  }
+
+  const choose = (field: keyof Pick<
+    NameplateExtraction,
+    'make' | 'model' | 'serialNumber' | 'manufactureDate'
+  >): ExtractedField => {
+    const groups = new Map<
+      string,
+      {value: string; count: number; confidence: number; score: number}
+    >();
+
+    for (const attempt of attempts) {
+      const candidate = attempt[field];
+      if (!candidate.value) {
+        continue;
+      }
+      const key = candidate.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const existing = groups.get(key);
+      groups.set(key, {
+        value: candidate.value,
+        count: (existing?.count ?? 0) + 1,
+        confidence: Math.max(existing?.confidence ?? 0, candidate.confidence),
+        score: (existing?.score ?? 0) + candidate.confidence,
+      });
+    }
+
+    const best = [...groups.values()].sort(
+      (a, b) => b.score - a.score || b.count - a.count,
+    )[0];
+    if (!best) {
+      return {value: null, confidence: 0};
+    }
+    return {
+      value: best.value,
+      confidence: Math.min(0.98, best.confidence + (best.count - 1) * 0.04),
+    };
+  };
+
+  const combined = {
+    make: choose('make'),
+    model: choose('model'),
+    serialNumber: choose('serialNumber'),
+    manufactureDate: choose('manufactureDate'),
+  };
+  const missingFields = [
+    !combined.make.value ? 'make' : null,
+    !combined.model.value ? 'model' : null,
+    !combined.serialNumber.value ? 'serial number' : null,
+    !combined.manufactureDate.value ? 'manufacture date' : null,
+  ].filter((field): field is string => field !== null);
+
+  return {
+    ...combined,
+    needsRetake: missingFields.length > 0,
+    missingFields,
+    attempts: attempts.length,
+  };
 }
