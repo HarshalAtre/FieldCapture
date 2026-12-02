@@ -31,11 +31,11 @@ Implemented in React Native:
 - Start, pause, resume, stop, connection-drop, and recovery controls.
 - Phone camera routed through Mock Device Kit with in-stream photo capture.
 - Three DAT Speech commands using the phone microphone with automatic capture actions.
+- On-device brightness, blur, and center-framing checks with retake guidance.
 - A directly installable, non-debuggable Android release APK.
 
 Not implemented yet:
 
-- Frame quality checks.
 - Offline upload queue, extraction, job JSON, or line items.
 
 ## Build the React Native app
@@ -82,6 +82,15 @@ Mock Device Kit uses Android's on-device speech recognizer through
 does not provide a deterministic glasses-microphone feed. It needs no API key and costs **$0 per
 job**. Recognition quality depends on the language model installed on the test phone, so the command
 parser accepts a few common variants such as “name plate” and “name left.”
+
+## Capture quality thresholds
+
+- Brightness below `45/255`: too dark.
+- Laplacian variance below `650`: too blurry. This was raised from the initial value after a real
+  motion-blurred phone capture scored about `485` and was incorrectly accepted.
+- Less than `18%` of edge detail in the center region: subject is badly framed.
+
+These are provisional values. They will be tuned against the required 40-frame evaluation set.
 
 ## Review workflow
 

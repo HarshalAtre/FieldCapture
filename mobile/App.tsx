@@ -34,6 +34,11 @@ type DatState = {
   lastTranscript: string;
   transcriptConfidence: number;
   transcriptId: number;
+  qualityStatus: string;
+  qualityMessage: string;
+  brightnessScore: number;
+  blurScore: number;
+  framingScore: number;
   canStopSession: boolean;
   message: string;
   error?: string;
@@ -74,6 +79,11 @@ const initialState: DatState = {
   lastTranscript: '',
   transcriptConfidence: -1,
   transcriptId: 0,
+  qualityStatus: 'NOT_CHECKED',
+  qualityMessage: 'Capture a frame to run the quality check.',
+  brightnessScore: -1,
+  blurScore: -1,
+  framingScore: -1,
   canStopSession: false,
   message: 'Loading DAT bridge...',
 };
@@ -250,6 +260,27 @@ function App() {
           />
         </View>
 
+        <View style={styles.qualityBlock}>
+          <Text
+            style={
+              state.qualityStatus === 'RETAKE'
+                ? styles.qualityRetake
+                : state.qualityStatus === 'ACCEPTED'
+                  ? styles.qualityAccepted
+                  : styles.commandTitle
+            }>
+            Quality: {state.qualityStatus}
+          </Text>
+          <Text>{state.qualityMessage}</Text>
+          {state.brightnessScore >= 0 ? (
+            <Text>
+              Brightness {state.brightnessScore.toFixed(1)} · Blur{' '}
+              {state.blurScore.toFixed(1)} · Center detail{' '}
+              {(state.framingScore * 100).toFixed(0)}%
+            </Text>
+          ) : null}
+        </View>
+
         {state.lastCaptureUri ? (
           <View style={styles.captureBlock}>
             <Image source={{uri: state.lastCaptureUri}} style={styles.capture} />
@@ -303,6 +334,9 @@ const styles = StyleSheet.create({
   captureBlock: {gap: 8},
   capture: {width: '100%', height: 220, resizeMode: 'contain', backgroundColor: '#eeeeee'},
   commandBlock: {gap: 4, padding: 12, backgroundColor: '#f2f2f2'},
+  qualityBlock: {gap: 4, padding: 12, backgroundColor: '#f2f2f2'},
+  qualityAccepted: {fontWeight: '600', color: '#087f23'},
+  qualityRetake: {fontWeight: '600', color: '#b00020'},
   commandTitle: {fontWeight: '600'},
   commandJson: {marginTop: 8, fontFamily: 'monospace'},
   note: {marginTop: 8, color: '#666666', fontSize: 12},

@@ -1,6 +1,7 @@
 package com.cozmoai.fieldcapture
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -30,6 +31,8 @@ import com.meta.wearable.dat.speech.Speech
 import com.meta.wearable.dat.speech.addSpeech
 import com.meta.wearable.dat.speech.types.SpeechState
 import java.io.File
+import kotlin.math.abs
+import kotlin.math.max
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -62,6 +65,11 @@ class DatModule(
     private var lastTranscript = ""
     private var transcriptConfidence = -1f
     private var transcriptId = 0
+    private var qualityStatus = "NOT_CHECKED"
+    private var qualityMessage = "Capture a frame to run the quality check."
+    private var brightnessScore = -1.0
+    private var blurScore = -1.0
+    private var framingScore = -1.0
     private var message = "Set up the mock glasses to begin."
     private var error: String? = null
     private var listenerCount = 0
@@ -192,6 +200,8 @@ class DatModule(
         }
 
         isCapturing = true
+        qualityStatus = "CHECKING"
+        qualityMessage = "Checking brightness, blur, and framing..."
         message = "Capturing a frame from the mock glasses..."
         error = null
         emitState()
@@ -201,15 +211,27 @@ class DatModule(
                 onSuccess = { photo ->
                     scope.launch {
                         try {
+                            val quality = analyzePhoto(photo)
                             val file = savePhoto(photo)
                             lastCaptureUri = Uri.fromFile(file).toString()
                             captureCount += 1
                             isCapturing = false
-                            message = "Captured frame $captureCount."
+                            brightnessScore = quality.brightness
+                            blurScore = quality.blur
+                            framingScore = quality.framing
+                            qualityStatus = if (quality.issues.isEmpty()) "ACCEPTED" else "RETAKE"
+                            qualityMessage = if (quality.issues.isEmpty()) {
+                                "Frame quality accepted."
+                            } else {
+                                "Retake: ${quality.issues.joinToString(", ")}."
+                            }
+                            message = qualityMessage
                             emitState()
                             promise.resolve(lastCaptureUri)
                         } catch (exception: Exception) {
                             isCapturing = false
+                            qualityStatus = "ERROR"
+                            qualityMessage = "Quality check failed."
                             message = "Could not save the captured frame."
                             error = exception.message
                             emitState()
@@ -219,6 +241,8 @@ class DatModule(
                 },
                 onFailure = { captureError, _ ->
                     isCapturing = false
+                    qualityStatus = "ERROR"
+                    qualityMessage = "No frame was available for the quality check."
                     message = "Camera capture failed."
                     error = captureError.description
                     emitState()
@@ -549,6 +573,87 @@ class DatModule(
         }
     }
 
+    private suspend fun analyzePhoto(photo: PhotoData): QualityResult = withContext(Dispatchers.Default) {
+        val source = when (photo) {
+            is PhotoData.Bitmap -> photo.bitmap
+            is PhotoData.HEIC -> {
+                val buffer = photo.data.duplicate().apply { rewind() }
+                val bytes = ByteArray(buffer.remaining())
+                buffer.get(bytes)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }
+        } ?: return@withContext QualityResult(
+            brightness = -1.0,
+            blur = -1.0,
+            framing = -1.0,
+            issues = listOf("quality analysis unavailable"),
+        )
+
+        val largestSide = max(source.width, source.height).coerceAtLeast(1)
+        val scale = (QUALITY_SAMPLE_SIZE.toFloat() / largestSide).coerceAtMost(1f)
+        val width = (source.width * scale).toInt().coerceAtLeast(3)
+        val height = (source.height * scale).toInt().coerceAtLeast(3)
+        val sample = Bitmap.createScaledBitmap(source, width, height, true)
+        val pixels = IntArray(width * height)
+        sample.getPixels(pixels, 0, width, 0, 0, width, height)
+        if (sample !== source) sample.recycle()
+
+        val gray = IntArray(pixels.size)
+        var brightnessTotal = 0L
+        for (index in pixels.indices) {
+            val pixel = pixels[index]
+            val value =
+                (77 * ((pixel shr 16) and 0xff) +
+                    150 * ((pixel shr 8) and 0xff) +
+                    29 * (pixel and 0xff)) shr 8
+            gray[index] = value
+            brightnessTotal += value
+        }
+
+        val brightness = brightnessTotal.toDouble() / gray.size
+        var laplacianTotal = 0.0
+        var laplacianSquaredTotal = 0.0
+        var gradientTotal = 0.0
+        var centerGradientTotal = 0.0
+        var sampleCount = 0
+
+        for (y in 1 until height - 1) {
+            for (x in 1 until width - 1) {
+                val index = y * width + x
+                val laplacian =
+                    4 * gray[index] -
+                        gray[index - 1] -
+                        gray[index + 1] -
+                        gray[index - width] -
+                        gray[index + width]
+                laplacianTotal += laplacian
+                laplacianSquaredTotal += laplacian.toDouble() * laplacian
+
+                val gradient =
+                    abs(gray[index + 1] - gray[index - 1]) +
+                        abs(gray[index + width] - gray[index - width])
+                gradientTotal += gradient
+                if (x in width / 4..(width * 3) / 4 &&
+                    y in height / 4..(height * 3) / 4
+                ) {
+                    centerGradientTotal += gradient
+                }
+                sampleCount += 1
+            }
+        }
+
+        val laplacianMean = laplacianTotal / sampleCount
+        val blur = laplacianSquaredTotal / sampleCount - laplacianMean * laplacianMean
+        val framing = if (gradientTotal == 0.0) 0.0 else centerGradientTotal / gradientTotal
+        val issues = buildList {
+            if (brightness < MIN_BRIGHTNESS) add("too dark")
+            if (blur < MIN_BLUR_SCORE) add("too blurry")
+            if (framing < MIN_CENTER_DETAIL_RATIO) add("subject is outside the center")
+        }
+
+        QualityResult(brightness, blur, framing, issues)
+    }
+
     private fun clearCameraState() {
         streamStateJob?.cancel()
         streamErrorJob?.cancel()
@@ -584,6 +689,11 @@ class DatModule(
         putString("lastTranscript", lastTranscript)
         putDouble("transcriptConfidence", transcriptConfidence.toDouble())
         putInt("transcriptId", transcriptId)
+        putString("qualityStatus", qualityStatus)
+        putString("qualityMessage", qualityMessage)
+        putDouble("brightnessScore", brightnessScore)
+        putDouble("blurScore", blurScore)
+        putDouble("framingScore", framingScore)
         putBoolean(
             "canSimulateDisconnect",
             !connectionDropped &&
@@ -621,5 +731,16 @@ class DatModule(
     companion object {
         const val NAME = "DatModule"
         const val STATE_EVENT = "DatStateChanged"
+        private const val QUALITY_SAMPLE_SIZE = 160
+        private const val MIN_BRIGHTNESS = 45.0
+        private const val MIN_BLUR_SCORE = 650.0
+        private const val MIN_CENTER_DETAIL_RATIO = 0.18
     }
+
+    private data class QualityResult(
+        val brightness: Double,
+        val blur: Double,
+        val framing: Double,
+        val issues: List<String>,
+    )
 }
