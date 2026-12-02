@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   Button,
   Image,
@@ -19,6 +19,7 @@ type DatState = {
   deviceCount: number;
   sessionState: string;
   streamState: string;
+  speechState: string;
   mockDeviceReady: boolean;
   isSettingUpMock: boolean;
   canStartSession: boolean;
@@ -30,6 +31,9 @@ type DatState = {
   isCapturing: boolean;
   captureCount: number;
   lastCaptureUri?: string;
+  lastTranscript: string;
+  transcriptConfidence: number;
+  transcriptId: number;
   canStopSession: boolean;
   message: string;
   error?: string;
@@ -56,6 +60,7 @@ const initialState: DatState = {
   deviceCount: 0,
   sessionState: 'IDLE',
   streamState: 'STOPPED',
+  speechState: 'STOPPED',
   mockDeviceReady: false,
   isSettingUpMock: false,
   canStartSession: false,
@@ -66,17 +71,22 @@ const initialState: DatState = {
   canCapture: false,
   isCapturing: false,
   captureCount: 0,
+  lastTranscript: '',
+  transcriptConfidence: -1,
+  transcriptId: 0,
   canStopSession: false,
   message: 'Loading DAT bridge...',
 };
 
 function App() {
   const [state, setState] = useState(initialState);
+  const [lastCommand, setLastCommand] = useState<ParsedCommand>();
+  const handledTranscriptId = useRef(0);
 
-  function showError(reason: unknown) {
+  const showError = useCallback((reason: unknown) => {
     const message = reason instanceof Error ? reason.message : String(reason);
     setState(current => ({...current, error: message}));
-  }
+  }, []);
 
   async function setupMockDevice() {
     if (!DatModule) {
@@ -95,6 +105,19 @@ function App() {
       );
       if (permission !== PermissionsAndroid.RESULTS.GRANTED) {
         throw new Error('Camera permission is required for the mock glasses feed.');
+      }
+
+      const microphonePermission = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+        {
+          title: 'Microphone access',
+          message: 'FieldCapture uses the phone microphone for mock voice commands.',
+          buttonPositive: 'Allow',
+          buttonNegative: 'Cancel',
+        },
+      );
+      if (microphonePermission !== PermissionsAndroid.RESULTS.GRANTED) {
+        throw new Error('Microphone permission is required for voice commands.');
       }
     }
 
@@ -117,7 +140,27 @@ function App() {
       setState(nextState as DatState);
     });
     return () => subscription.remove();
-  }, []);
+  }, [showError]);
+
+  useEffect(() => {
+    if (
+      state.transcriptId === 0 ||
+      state.transcriptId <= handledTranscriptId.current
+    ) {
+      return;
+    }
+
+    handledTranscriptId.current = state.transcriptId;
+    const command = parseVoiceCommand(
+      state.lastTranscript,
+      state.transcriptConfidence,
+    );
+    setLastCommand(command);
+
+    if (command.type === 'capture_nameplate' || command.type === 'capture_damage') {
+      DatModule?.captureFrame().catch(showError);
+    }
+  }, [state.transcriptId, state.lastTranscript, state.transcriptConfidence, showError]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -131,10 +174,14 @@ function App() {
           <Status label="Devices" value={String(state.deviceCount)} />
           <Status label="Session" value={state.sessionState} />
           <Status label="Camera" value={state.streamState} />
+          <Status label="Voice" value={state.speechState} />
         </View>
 
         <Text style={styles.message}>{state.message}</Text>
         {state.error ? <Text style={styles.error}>{state.error}</Text> : null}
+        {state.lastTranscript ? (
+          <Text style={styles.transcript}>Heard: {state.lastTranscript}</Text>
+        ) : null}
 
         <View style={styles.button}>
           <Button
@@ -210,6 +257,18 @@ function App() {
           </View>
         ) : null}
 
+        <View style={styles.commandBlock}>
+          <Text style={styles.commandTitle}>Voice commands</Text>
+          <Text>“capture nameplate”</Text>
+          <Text>“capture damage, kitchen, north wall”</Text>
+          <Text>“note: subfloor soft by the cabinet”</Text>
+          {lastCommand ? (
+            <Text style={styles.commandJson}>
+              {JSON.stringify(lastCommand, null, 2)}
+            </Text>
+          ) : null}
+        </View>
+
         <Text style={styles.note}>
           The phone camera is routed through Mock Device Kit as the glasses feed.
         </Text>
@@ -237,12 +296,81 @@ const styles = StyleSheet.create({
   statusValue: {fontWeight: '600'},
   message: {marginTop: 8},
   error: {color: '#b00020'},
+  transcript: {fontWeight: '600'},
   button: {marginTop: 8},
   actions: {flexDirection: 'row', gap: 12},
   actionButton: {flex: 1},
   captureBlock: {gap: 8},
   capture: {width: '100%', height: 220, resizeMode: 'contain', backgroundColor: '#eeeeee'},
+  commandBlock: {gap: 4, padding: 12, backgroundColor: '#f2f2f2'},
+  commandTitle: {fontWeight: '600'},
+  commandJson: {marginTop: 8, fontFamily: 'monospace'},
   note: {marginTop: 8, color: '#666666', fontSize: 12},
 });
 
 export default App;
+
+type ParsedCommand = {
+  type: 'capture_nameplate' | 'capture_damage' | 'note' | 'unknown';
+  confidence: number;
+  room?: string;
+  surface?: string;
+  text?: string;
+};
+
+function parseVoiceCommand(transcript: string, confidence: number): ParsedCommand {
+  const text = transcript.trim();
+  const normalized = text.toLowerCase();
+  const spokenWords = normalized
+    .replace(/[,:.]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const roundedConfidence = Number(confidence.toFixed(2));
+
+  if (
+    spokenWords === 'capture nameplate' ||
+    spokenWords === 'capture name plate' ||
+    spokenWords === 'capture name left' ||
+    spokenWords === 'capture main plate'
+  ) {
+    return {type: 'capture_nameplate', confidence: roundedConfidence};
+  }
+
+  if (
+    spokenWords.startsWith('capture damage ') ||
+    spokenWords.startsWith('capture damaged ')
+  ) {
+    const details = text.replace(/^capture damage(?:d)?[,:]?\s*/i, '');
+    const commaParts = details.split(',').map(part => part.trim()).filter(Boolean);
+    if (commaParts.length >= 2) {
+      return {
+        type: 'capture_damage',
+        confidence: roundedConfidence,
+        room: commaParts[0],
+        surface: commaParts.slice(1).join(', '),
+      };
+    }
+
+    const words = details.split(/\s+/).filter(Boolean);
+    return {
+      type: 'capture_damage',
+      confidence: roundedConfidence,
+      room: words.shift() ?? '',
+      surface: words.join(' '),
+    };
+  }
+
+  if (
+    normalized.startsWith('note:') ||
+    normalized.startsWith('note ') ||
+    normalized.startsWith('notes ')
+  ) {
+    return {
+      type: 'note',
+      confidence: roundedConfidence,
+      text: text.replace(/^notes?:?\s*/i, ''),
+    };
+  }
+
+  return {type: 'unknown', confidence: roundedConfidence, text};
+}

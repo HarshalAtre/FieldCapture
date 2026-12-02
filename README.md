@@ -30,11 +30,11 @@ Implemented in React Native:
 - Registration, device count, messages, and session state sent to TypeScript as events.
 - Start, pause, resume, stop, connection-drop, and recovery controls.
 - Phone camera routed through Mock Device Kit with in-stream photo capture.
+- Three DAT Speech commands using the phone microphone with automatic capture actions.
 - A directly installable, non-debuggable Android release APK.
 
 Not implemented yet:
 
-- Voice commands.
 - Frame quality checks.
 - Offline upload queue, extraction, job JSON, or line items.
 
@@ -74,6 +74,14 @@ stream corruption and performance problems present in 1.0.0.
   documentation.
 - Meta's official `getting-started`, `permissions-registration`, `mockdevice-testing`, and
   `session-lifecycle` SDK guidance: DAT setup and lifecycle behavior.
+
+## Speech model and cost
+
+Mock Device Kit uses Android's on-device speech recognizer through
+`MockSpeechSource.LIVE_DEVICE_ASR`. The phone microphone is used because the mock camera stream
+does not provide a deterministic glasses-microphone feed. It needs no API key and costs **$0 per
+job**. Recognition quality depends on the language model installed on the test phone, so the command
+parser accepts a few common variants such as “name plate” and “name left.”
 
 ## Review workflow
 

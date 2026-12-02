@@ -25,6 +25,10 @@ import com.meta.wearable.dat.mockdevice.MockDeviceKit
 import com.meta.wearable.dat.mockdevice.api.GlassesModel
 import com.meta.wearable.dat.mockdevice.api.MockGlasses
 import com.meta.wearable.dat.mockdevice.api.camera.CameraFacing
+import com.meta.wearable.dat.mockdevice.api.speech.MockSpeechSource
+import com.meta.wearable.dat.speech.Speech
+import com.meta.wearable.dat.speech.addSpeech
+import com.meta.wearable.dat.speech.types.SpeechState
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +49,7 @@ class DatModule(
     private var deviceCount = 0
     private var sessionState = DeviceSessionState.IDLE
     private var streamState = StreamState.STOPPED
+    private var speechState = SpeechState.STOPPED
     private var mockDeviceReady = false
     private var isSettingUpMock = false
     private var isCreatingSession = false
@@ -54,6 +59,9 @@ class DatModule(
     private var isCapturing = false
     private var captureCount = 0
     private var lastCaptureUri: String? = null
+    private var lastTranscript = ""
+    private var transcriptConfidence = -1f
+    private var transcriptId = 0
     private var message = "Set up the mock glasses to begin."
     private var error: String? = null
     private var listenerCount = 0
@@ -62,10 +70,14 @@ class DatModule(
     private var mockGlasses: MockGlasses? = null
     private var camera: Camera? = null
     private var stream: Stream? = null
+    private var speech: Speech? = null
     private var sessionStateJob: Job? = null
     private var sessionErrorJob: Job? = null
     private var streamStateJob: Job? = null
     private var streamErrorJob: Job? = null
+    private var speechStateJob: Job? = null
+    private var transcriptionJob: Job? = null
+    private var speechErrorJob: Job? = null
 
     init {
         scope.launch {
@@ -112,6 +124,7 @@ class DatModule(
                     glasses.unfold()
                     glasses.don()
                     glasses.services.camera.setCameraFeed(CameraFacing.BACK)
+                    glasses.services.speech.setTranscriptionSource(MockSpeechSource.LIVE_DEVICE_ASR)
                     mockDeviceReady = true
                     isSettingUpMock = false
                     message = "Mock glasses are powered on and ready."
@@ -253,7 +266,10 @@ class DatModule(
         restartAfterDropIfNeeded()
         scope.launch {
             delay(500)
-            session?.let { startCameraIfNeeded(it) }
+            session?.let {
+                startCameraIfNeeded(it)
+                startSpeechIfNeeded(it)
+            }
         }
         promise.resolve(true)
     }
@@ -298,6 +314,7 @@ class DatModule(
                     DeviceSessionState.STARTED -> {
                         recoveryRequested = false
                         startCameraIfNeeded(createdSession)
+                        startSpeechIfNeeded(createdSession)
                         "DAT session started."
                     }
                     DeviceSessionState.PAUSED -> if (connectionDropped) {
@@ -311,6 +328,7 @@ class DatModule(
 
                 if (state == DeviceSessionState.STOPPED && session === createdSession) {
                     clearCameraState()
+                    clearSpeechState()
                     session = null
                     restartAfterDropIfNeeded()
                 }
@@ -443,6 +461,69 @@ class DatModule(
         }
     }
 
+    private fun startSpeechIfNeeded(activeSession: DeviceSession) {
+        if (speech != null || sessionState != DeviceSessionState.STARTED || connectionDropped) return
+
+        activeSession.addSpeech().fold(
+            onSuccess = { addedSpeech ->
+                speech = addedSpeech
+                observeSpeech(addedSpeech)
+                addedSpeech.start().fold(
+                    onSuccess = { Unit },
+                    onFailure = { speechError, _ ->
+                        message = "Could not start voice recognition."
+                        error = speechError.description
+                        emitState()
+                    },
+                )
+            },
+            onFailure = { sessionError, _ ->
+                message = "Could not add DAT speech."
+                error = sessionError.description
+                emitState()
+            },
+        )
+    }
+
+    private fun observeSpeech(activeSpeech: Speech) {
+        speechStateJob?.cancel()
+        transcriptionJob?.cancel()
+        speechErrorJob?.cancel()
+
+        speechStateJob = scope.launch {
+            activeSpeech.state.collect { state ->
+                speechState = state
+                if (state == SpeechState.STARTED) {
+                    message = "Listening for a FieldCapture command..."
+                }
+                emitState()
+            }
+        }
+
+        transcriptionJob = scope.launch {
+            activeSpeech.transcriptions.collect { result ->
+                result ?: return@collect
+                if (result.isFinal && result.text.isNotBlank()) {
+                    lastTranscript = result.text.trim()
+                    transcriptConfidence = result.confidence
+                    transcriptId += 1
+                    message = "Heard: $lastTranscript"
+                    error = null
+                    emitState()
+                }
+            }
+        }
+
+        speechErrorJob = scope.launch {
+            activeSpeech.errors.collect { speechError ->
+                speechError ?: return@collect
+                message = "Voice recognition error."
+                error = speechError.description
+                emitState()
+            }
+        }
+    }
+
     private suspend fun savePhoto(photo: PhotoData): File = withContext(Dispatchers.IO) {
         val directory = File(context.filesDir, "captures").apply { mkdirs() }
         val baseName = "capture-${System.currentTimeMillis()}"
@@ -477,11 +558,20 @@ class DatModule(
         isCapturing = false
     }
 
+    private fun clearSpeechState() {
+        speechStateJob?.cancel()
+        transcriptionJob?.cancel()
+        speechErrorJob?.cancel()
+        speech = null
+        speechState = SpeechState.STOPPED
+    }
+
     private fun currentState(): WritableMap = Arguments.createMap().apply {
         putString("registrationState", registrationState.name)
         putInt("deviceCount", deviceCount)
         putString("sessionState", sessionState.name)
         putString("streamState", streamState.name)
+        putString("speechState", speechState.name)
         putBoolean("mockDeviceReady", mockDeviceReady)
         putBoolean("isSettingUpMock", isSettingUpMock)
         putBoolean("canStartSession", canStartSession())
@@ -491,6 +581,9 @@ class DatModule(
         putBoolean("isCapturing", isCapturing)
         putInt("captureCount", captureCount)
         lastCaptureUri?.let { putString("lastCaptureUri", it) }
+        putString("lastTranscript", lastTranscript)
+        putDouble("transcriptConfidence", transcriptConfidence.toDouble())
+        putInt("transcriptId", transcriptId)
         putBoolean(
             "canSimulateDisconnect",
             !connectionDropped &&
@@ -517,6 +610,7 @@ class DatModule(
     }
 
     override fun invalidate() {
+        speech?.stop()
         camera?.stop()
         session?.stop()
         mockDeviceKit.disable()

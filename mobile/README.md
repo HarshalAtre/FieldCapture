@@ -20,10 +20,11 @@ Everything in this prototype is free to build and run. No paid API or trial is c
 - Send registration, device, message, and session state from Kotlin to TypeScript.
 - Start and stop a DAT session from React Native.
 - Stream the phone camera through Mock Device Kit and capture frames locally.
+- Recognize the three field commands through DAT Speech and parse them in TypeScript.
 - Build a directly installable Android release APK.
 - Initialize React Native before DAT so both SDKs share SoLoader safely.
 
-Voice commands, quality checks, extraction, persistence, and job records are not included in
+Quality checks, extraction, persistence, and job records are not included in
 this slice.
 
 ## Commands
