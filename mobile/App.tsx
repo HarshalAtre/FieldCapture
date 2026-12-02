@@ -17,6 +17,10 @@ type DatState = {
   mockDeviceReady: boolean;
   isSettingUpMock: boolean;
   canStartSession: boolean;
+  canPauseSession: boolean;
+  canResumeSession: boolean;
+  canSimulateDisconnect: boolean;
+  canRecoverConnection: boolean;
   canStopSession: boolean;
   message: string;
   error?: string;
@@ -26,6 +30,10 @@ type DatNativeModule = {
   getState(): Promise<DatState>;
   setupMockDevice(): Promise<DatState>;
   startSession(): Promise<boolean>;
+  pauseSession(): Promise<boolean>;
+  resumeSession(): Promise<boolean>;
+  simulateDisconnect(): Promise<boolean>;
+  recoverConnection(): Promise<boolean>;
   stopSession(): Promise<boolean>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
@@ -40,6 +48,10 @@ const initialState: DatState = {
   mockDeviceReady: false,
   isSettingUpMock: false,
   canStartSession: false,
+  canPauseSession: false,
+  canResumeSession: false,
+  canSimulateDisconnect: false,
+  canRecoverConnection: false,
   canStopSession: false,
   message: 'Loading DAT bridge...',
 };
@@ -104,6 +116,23 @@ function App() {
           </View>
           <View style={styles.actionButton}>
             <Button
+              title="Pause"
+              disabled={!state.canPauseSession}
+              onPress={() => DatModule?.pauseSession().catch(showError)}
+            />
+          </View>
+        </View>
+
+        <View style={styles.actions}>
+          <View style={styles.actionButton}>
+            <Button
+              title="Resume"
+              disabled={!state.canResumeSession}
+              onPress={() => DatModule?.resumeSession().catch(showError)}
+            />
+          </View>
+          <View style={styles.actionButton}>
+            <Button
               title="Stop"
               disabled={!state.canStopSession}
               onPress={() => DatModule?.stopSession().catch(showError)}
@@ -111,8 +140,25 @@ function App() {
           </View>
         </View>
 
+        <View style={styles.actions}>
+          <View style={styles.actionButton}>
+            <Button
+              title="Drop connection"
+              disabled={!state.canSimulateDisconnect}
+              onPress={() => DatModule?.simulateDisconnect().catch(showError)}
+            />
+          </View>
+          <View style={styles.actionButton}>
+            <Button
+              title="Recover"
+              disabled={!state.canRecoverConnection}
+              onPress={() => DatModule?.recoverConnection().catch(showError)}
+            />
+          </View>
+        </View>
+
         <Text style={styles.note}>
-          This slice proves the React Native bridge and mock DAT session only.
+          Mock controls exercise the full DAT session lifecycle without glasses.
         </Text>
       </View>
     </SafeAreaView>

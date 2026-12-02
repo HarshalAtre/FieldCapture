@@ -14,6 +14,7 @@ import com.meta.wearable.dat.core.session.DeviceSessionState
 import com.meta.wearable.dat.core.types.RegistrationState
 import com.meta.wearable.dat.mockdevice.MockDeviceKit
 import com.meta.wearable.dat.mockdevice.api.GlassesModel
+import com.meta.wearable.dat.mockdevice.api.MockGlasses
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,11 +33,16 @@ class DatModule(
     private var sessionState = DeviceSessionState.IDLE
     private var mockDeviceReady = false
     private var isSettingUpMock = false
+    private var isCreatingSession = false
+    private var connectionDropped = false
+    private var sessionWanted = false
+    private var recoveryRequested = false
     private var message = "Set up the mock glasses to begin."
     private var error: String? = null
     private var listenerCount = 0
 
     private var session: DeviceSession? = null
+    private var mockGlasses: MockGlasses? = null
     private var sessionStateJob: Job? = null
     private var sessionErrorJob: Job? = null
 
@@ -52,6 +58,7 @@ class DatModule(
             Wearables.devices.collect { devices ->
                 deviceCount = devices.size
                 emitState()
+                restartAfterDropIfNeeded()
             }
         }
     }
@@ -79,6 +86,7 @@ class DatModule(
             mockDeviceKit.enable()
             mockDeviceKit.pairGlasses(GlassesModel.RAYBAN_META).fold(
                 onSuccess = { glasses ->
+                    mockGlasses = glasses
                     glasses.powerOn()
                     glasses.unfold()
                     glasses.don()
@@ -106,30 +114,84 @@ class DatModule(
             return
         }
 
-        message = "Starting DAT session..."
+        sessionWanted = true
+        createAndStartSession(promise)
+    }
+
+    @ReactMethod
+    fun pauseSession(promise: Promise) {
+        val glasses = mockGlasses
+        if (glasses == null || sessionState != DeviceSessionState.STARTED) {
+            promise.reject("SESSION_NOT_STARTED", "The session must be started before pausing.")
+            return
+        }
+
+        message = "Sending the mock pause gesture..."
         error = null
         emitState()
+        glasses.services.captouch.tap()
+        promise.resolve(true)
+    }
 
-        scope.launch {
-            Wearables.createSession(AutoDeviceSelector()).fold(
-                onSuccess = { createdSession ->
-                    session = createdSession
-                    observeSession(createdSession)
-                    createdSession.start()
-                    promise.resolve(true)
-                },
-                onFailure = { datError, _ ->
-                    message = "Could not create a session."
-                    error = datError.description
-                    emitState()
-                    promise.reject("SESSION_CREATE_FAILED", datError.description)
-                },
-            )
+    @ReactMethod
+    fun resumeSession(promise: Promise) {
+        val glasses = mockGlasses
+        if (glasses == null || sessionState != DeviceSessionState.PAUSED || connectionDropped) {
+            promise.reject("SESSION_NOT_PAUSED", "The session is not ready to resume.")
+            return
         }
+
+        message = "Sending the mock resume gesture..."
+        error = null
+        emitState()
+        glasses.services.captouch.tap()
+        promise.resolve(true)
+    }
+
+    @ReactMethod
+    fun simulateDisconnect(promise: Promise) {
+        val glasses = mockGlasses
+        if (glasses == null ||
+            (sessionState != DeviceSessionState.STARTED &&
+                sessionState != DeviceSessionState.PAUSED)
+        ) {
+            promise.reject("SESSION_NOT_ACTIVE", "Start a session before simulating a drop.")
+            return
+        }
+
+        connectionDropped = true
+        message = "Mock connection dropped. Press Recover to reconnect."
+        error = null
+        emitState()
+        glasses.powerOff()
+        promise.resolve(true)
+    }
+
+    @ReactMethod
+    fun recoverConnection(promise: Promise) {
+        val glasses = mockGlasses
+        if (glasses == null || !connectionDropped) {
+            promise.resolve(false)
+            return
+        }
+
+        recoveryRequested = true
+        connectionDropped = false
+        message = "Powering the mock glasses on and recovering the session..."
+        error = null
+        emitState()
+        glasses.powerOn()
+        glasses.unfold()
+        glasses.don()
+        restartAfterDropIfNeeded()
+        promise.resolve(true)
     }
 
     @ReactMethod
     fun stopSession(promise: Promise) {
+        sessionWanted = false
+        recoveryRequested = false
+        connectionDropped = false
         val activeSession = session
         if (activeSession == null) {
             promise.resolve(false)
@@ -162,14 +224,22 @@ class DatModule(
                 message = when (state) {
                     DeviceSessionState.IDLE -> "Session created."
                     DeviceSessionState.STARTING -> "Connecting to mock glasses..."
-                    DeviceSessionState.STARTED -> "DAT session started."
-                    DeviceSessionState.PAUSED -> "DAT session paused."
+                    DeviceSessionState.STARTED -> {
+                        recoveryRequested = false
+                        "DAT session started."
+                    }
+                    DeviceSessionState.PAUSED -> if (connectionDropped) {
+                        "Connection dropped. Session is waiting for recovery."
+                    } else {
+                        "DAT session paused."
+                    }
                     DeviceSessionState.STOPPING -> "DAT session is stopping..."
                     DeviceSessionState.STOPPED -> "DAT session stopped."
                 }
 
                 if (state == DeviceSessionState.STOPPED && session === createdSession) {
                     session = null
+                    restartAfterDropIfNeeded()
                 }
                 emitState()
             }
@@ -187,7 +257,55 @@ class DatModule(
     private fun canStartSession(): Boolean =
         mockDeviceReady &&
             deviceCount > 0 &&
+            session == null &&
+            !isCreatingSession &&
+            !connectionDropped &&
             (sessionState == DeviceSessionState.IDLE || sessionState == DeviceSessionState.STOPPED)
+
+    private fun createAndStartSession(promise: Promise? = null) {
+        if (isCreatingSession) {
+            promise?.resolve(false)
+            return
+        }
+
+        isCreatingSession = true
+        message = if (recoveryRequested) "Recreating the DAT session..." else "Starting DAT session..."
+        error = null
+        emitState()
+
+        scope.launch {
+            Wearables.createSession(AutoDeviceSelector()).fold(
+                onSuccess = { createdSession ->
+                    isCreatingSession = false
+                    session = createdSession
+                    observeSession(createdSession)
+                    createdSession.start()
+                    promise?.resolve(true)
+                },
+                onFailure = { datError, _ ->
+                    isCreatingSession = false
+                    recoveryRequested = false
+                    sessionWanted = false
+                    message = "Could not create a session."
+                    error = datError.description
+                    emitState()
+                    promise?.reject("SESSION_CREATE_FAILED", datError.description)
+                },
+            )
+        }
+    }
+
+    private fun restartAfterDropIfNeeded() {
+        if (recoveryRequested &&
+            sessionWanted &&
+            !connectionDropped &&
+            deviceCount > 0 &&
+            session == null &&
+            !isCreatingSession
+        ) {
+            createAndStartSession()
+        }
+    }
 
     private fun currentState(): WritableMap = Arguments.createMap().apply {
         putString("registrationState", registrationState.name)
@@ -196,10 +314,20 @@ class DatModule(
         putBoolean("mockDeviceReady", mockDeviceReady)
         putBoolean("isSettingUpMock", isSettingUpMock)
         putBoolean("canStartSession", canStartSession())
+        putBoolean("canPauseSession", sessionState == DeviceSessionState.STARTED && !connectionDropped)
+        putBoolean("canResumeSession", sessionState == DeviceSessionState.PAUSED && !connectionDropped)
+        putBoolean(
+            "canSimulateDisconnect",
+            !connectionDropped &&
+                (sessionState == DeviceSessionState.STARTED ||
+                    sessionState == DeviceSessionState.PAUSED),
+        )
+        putBoolean("canRecoverConnection", connectionDropped)
         putBoolean(
             "canStopSession",
             sessionState == DeviceSessionState.STARTING ||
-                sessionState == DeviceSessionState.STARTED,
+                sessionState == DeviceSessionState.STARTED ||
+                sessionState == DeviceSessionState.PAUSED,
         )
         putString("message", message)
         error?.let { putString("error", it) }
