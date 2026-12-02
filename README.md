@@ -28,13 +28,12 @@ Implemented in React Native:
 - DAT initialization through a Kotlin native module.
 - Mock Device Kit setup for simulated Ray-Ban Meta glasses.
 - Registration, device count, messages, and session state sent to TypeScript as events.
-- Start and stop controls in the React Native screen.
+- Start, pause, resume, stop, connection-drop, and recovery controls.
+- Phone camera routed through Mock Device Kit with in-stream photo capture.
 - A directly installable, non-debuggable Android release APK.
 
 Not implemented yet:
 
-- Camera streaming or capture.
-- Pause/resume behavior.
 - Voice commands.
 - Frame quality checks.
 - Offline upload queue, extraction, job JSON, or line items.

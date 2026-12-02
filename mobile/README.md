@@ -19,10 +19,11 @@ Everything in this prototype is free to build and run. No paid API or trial is c
 - Create and prepare mock Ray-Ban Meta glasses.
 - Send registration, device, message, and session state from Kotlin to TypeScript.
 - Start and stop a DAT session from React Native.
+- Stream the phone camera through Mock Device Kit and capture frames locally.
 - Build a directly installable Android release APK.
 - Initialize React Native before DAT so both SDKs share SoLoader safely.
 
-Camera, voice commands, quality checks, extraction, persistence, and job records are not included in
+Voice commands, quality checks, extraction, persistence, and job records are not included in
 this slice.
 
 ## Commands

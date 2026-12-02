@@ -1,5 +1,7 @@
 package com.cozmoai.fieldcapture
 
+import android.graphics.Bitmap
+import android.net.Uri
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -7,6 +9,13 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.modules.core.DeviceEventManagerModule
+import com.meta.wearable.dat.camera.Camera
+import com.meta.wearable.dat.camera.Stream
+import com.meta.wearable.dat.camera.addCamera
+import com.meta.wearable.dat.camera.types.PhotoData
+import com.meta.wearable.dat.camera.types.StreamConfiguration
+import com.meta.wearable.dat.camera.types.StreamState
+import com.meta.wearable.dat.camera.types.VideoQuality
 import com.meta.wearable.dat.core.Wearables
 import com.meta.wearable.dat.core.selectors.AutoDeviceSelector
 import com.meta.wearable.dat.core.session.DeviceSession
@@ -15,12 +24,16 @@ import com.meta.wearable.dat.core.types.RegistrationState
 import com.meta.wearable.dat.mockdevice.MockDeviceKit
 import com.meta.wearable.dat.mockdevice.api.GlassesModel
 import com.meta.wearable.dat.mockdevice.api.MockGlasses
+import com.meta.wearable.dat.mockdevice.api.camera.CameraFacing
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class DatModule(
     private val context: ReactApplicationContext,
@@ -31,20 +44,28 @@ class DatModule(
     private var registrationState = RegistrationState.UNAVAILABLE
     private var deviceCount = 0
     private var sessionState = DeviceSessionState.IDLE
+    private var streamState = StreamState.STOPPED
     private var mockDeviceReady = false
     private var isSettingUpMock = false
     private var isCreatingSession = false
     private var connectionDropped = false
     private var sessionWanted = false
     private var recoveryRequested = false
+    private var isCapturing = false
+    private var captureCount = 0
+    private var lastCaptureUri: String? = null
     private var message = "Set up the mock glasses to begin."
     private var error: String? = null
     private var listenerCount = 0
 
     private var session: DeviceSession? = null
     private var mockGlasses: MockGlasses? = null
+    private var camera: Camera? = null
+    private var stream: Stream? = null
     private var sessionStateJob: Job? = null
     private var sessionErrorJob: Job? = null
+    private var streamStateJob: Job? = null
+    private var streamErrorJob: Job? = null
 
     init {
         scope.launch {
@@ -90,6 +111,7 @@ class DatModule(
                     glasses.powerOn()
                     glasses.unfold()
                     glasses.don()
+                    glasses.services.camera.setCameraFeed(CameraFacing.BACK)
                     mockDeviceReady = true
                     isSettingUpMock = false
                     message = "Mock glasses are powered on and ready."
@@ -121,8 +143,8 @@ class DatModule(
     @ReactMethod
     fun pauseSession(promise: Promise) {
         val glasses = mockGlasses
-        if (glasses == null || sessionState != DeviceSessionState.STARTED) {
-            promise.reject("SESSION_NOT_STARTED", "The session must be started before pausing.")
+        if (glasses == null || streamState != StreamState.STREAMING) {
+            promise.reject("CAMERA_NOT_STREAMING", "The camera must be streaming before pausing.")
             return
         }
 
@@ -136,8 +158,8 @@ class DatModule(
     @ReactMethod
     fun resumeSession(promise: Promise) {
         val glasses = mockGlasses
-        if (glasses == null || sessionState != DeviceSessionState.PAUSED || connectionDropped) {
-            promise.reject("SESSION_NOT_PAUSED", "The session is not ready to resume.")
+        if (glasses == null || streamState != StreamState.PAUSED || connectionDropped) {
+            promise.reject("CAMERA_NOT_PAUSED", "The camera stream is not ready to resume.")
             return
         }
 
@@ -146,6 +168,51 @@ class DatModule(
         emitState()
         glasses.services.captouch.tap()
         promise.resolve(true)
+    }
+
+    @ReactMethod
+    fun captureFrame(promise: Promise) {
+        val activeStream = stream
+        if (activeStream == null || streamState != StreamState.STREAMING || isCapturing) {
+            promise.reject("CAMERA_NOT_READY", "Wait for the camera stream before capturing.")
+            return
+        }
+
+        isCapturing = true
+        message = "Capturing a frame from the mock glasses..."
+        error = null
+        emitState()
+
+        scope.launch {
+            activeStream.capturePhoto().fold(
+                onSuccess = { photo ->
+                    scope.launch {
+                        try {
+                            val file = savePhoto(photo)
+                            lastCaptureUri = Uri.fromFile(file).toString()
+                            captureCount += 1
+                            isCapturing = false
+                            message = "Captured frame $captureCount."
+                            emitState()
+                            promise.resolve(lastCaptureUri)
+                        } catch (exception: Exception) {
+                            isCapturing = false
+                            message = "Could not save the captured frame."
+                            error = exception.message
+                            emitState()
+                            promise.reject("CAPTURE_SAVE_FAILED", exception)
+                        }
+                    }
+                },
+                onFailure = { captureError, _ ->
+                    isCapturing = false
+                    message = "Camera capture failed."
+                    error = captureError.description
+                    emitState()
+                    promise.reject("CAPTURE_FAILED", captureError.description)
+                },
+            )
+        }
     }
 
     @ReactMethod
@@ -184,6 +251,10 @@ class DatModule(
         glasses.unfold()
         glasses.don()
         restartAfterDropIfNeeded()
+        scope.launch {
+            delay(500)
+            session?.let { startCameraIfNeeded(it) }
+        }
         promise.resolve(true)
     }
 
@@ -226,6 +297,7 @@ class DatModule(
                     DeviceSessionState.STARTING -> "Connecting to mock glasses..."
                     DeviceSessionState.STARTED -> {
                         recoveryRequested = false
+                        startCameraIfNeeded(createdSession)
                         "DAT session started."
                     }
                     DeviceSessionState.PAUSED -> if (connectionDropped) {
@@ -238,6 +310,7 @@ class DatModule(
                 }
 
                 if (state == DeviceSessionState.STOPPED && session === createdSession) {
+                    clearCameraState()
                     session = null
                     restartAfterDropIfNeeded()
                 }
@@ -307,15 +380,117 @@ class DatModule(
         }
     }
 
+    private fun startCameraIfNeeded(activeSession: DeviceSession) {
+        if (camera != null || sessionState != DeviceSessionState.STARTED || connectionDropped) return
+
+        message = "Starting the phone camera through Mock Device Kit..."
+        emitState()
+        activeSession
+            .addCamera(
+                StreamConfiguration(
+                    videoQuality = VideoQuality.LOW,
+                    frameRate = 7,
+                ),
+            )
+            .fold(
+                onSuccess = { addedCamera ->
+                    camera = addedCamera
+                    stream = addedCamera.stream
+                    observeStream(addedCamera.stream)
+                    addedCamera.stream.start().fold(
+                        onSuccess = { Unit },
+                        onFailure = { streamError, _ ->
+                            message = "Could not start the camera stream."
+                            error = streamError.description
+                            emitState()
+                        },
+                    )
+                },
+                onFailure = { sessionError, _ ->
+                    message = "Could not add the DAT camera."
+                    error = sessionError.description
+                    emitState()
+                },
+            )
+    }
+
+    private fun observeStream(activeStream: Stream) {
+        streamStateJob?.cancel()
+        streamErrorJob?.cancel()
+
+        streamStateJob = scope.launch {
+            activeStream.state.collect { state ->
+                streamState = state
+                message = when (state) {
+                    StreamState.STARTING -> "Camera stream is starting..."
+                    StreamState.STARTED -> "Camera connected. Waiting for frames..."
+                    StreamState.STREAMING -> "Phone camera is streaming through the mock glasses."
+                    StreamState.PAUSED -> "Camera stream paused."
+                    StreamState.STOPPING -> "Camera stream is stopping..."
+                    StreamState.STOPPED -> "Camera stream stopped."
+                    StreamState.CLOSED -> "Camera stream closed."
+                }
+                emitState()
+            }
+        }
+
+        streamErrorJob = scope.launch {
+            activeStream.errorStream.collect { streamError ->
+                message = "Camera stream error."
+                error = streamError.description
+                emitState()
+            }
+        }
+    }
+
+    private suspend fun savePhoto(photo: PhotoData): File = withContext(Dispatchers.IO) {
+        val directory = File(context.filesDir, "captures").apply { mkdirs() }
+        val baseName = "capture-${System.currentTimeMillis()}"
+
+        when (photo) {
+            is PhotoData.Bitmap -> {
+                val file = File(directory, "$baseName.jpg")
+                file.outputStream().use { output ->
+                    check(photo.bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)) {
+                        "JPEG compression failed."
+                    }
+                }
+                file
+            }
+            is PhotoData.HEIC -> {
+                val file = File(directory, "$baseName.heic")
+                file.outputStream().channel.use { channel ->
+                    val buffer = photo.data.duplicate().apply { rewind() }
+                    while (buffer.hasRemaining()) channel.write(buffer)
+                }
+                file
+            }
+        }
+    }
+
+    private fun clearCameraState() {
+        streamStateJob?.cancel()
+        streamErrorJob?.cancel()
+        camera = null
+        stream = null
+        streamState = StreamState.STOPPED
+        isCapturing = false
+    }
+
     private fun currentState(): WritableMap = Arguments.createMap().apply {
         putString("registrationState", registrationState.name)
         putInt("deviceCount", deviceCount)
         putString("sessionState", sessionState.name)
+        putString("streamState", streamState.name)
         putBoolean("mockDeviceReady", mockDeviceReady)
         putBoolean("isSettingUpMock", isSettingUpMock)
         putBoolean("canStartSession", canStartSession())
-        putBoolean("canPauseSession", sessionState == DeviceSessionState.STARTED && !connectionDropped)
-        putBoolean("canResumeSession", sessionState == DeviceSessionState.PAUSED && !connectionDropped)
+        putBoolean("canPauseSession", streamState == StreamState.STREAMING && !connectionDropped)
+        putBoolean("canResumeSession", streamState == StreamState.PAUSED && !connectionDropped)
+        putBoolean("canCapture", streamState == StreamState.STREAMING && !isCapturing)
+        putBoolean("isCapturing", isCapturing)
+        putInt("captureCount", captureCount)
+        lastCaptureUri?.let { putString("lastCaptureUri", it) }
         putBoolean(
             "canSimulateDisconnect",
             !connectionDropped &&
@@ -342,6 +517,7 @@ class DatModule(
     }
 
     override fun invalidate() {
+        camera?.stop()
         session?.stop()
         mockDeviceKit.disable()
         scope.cancel()

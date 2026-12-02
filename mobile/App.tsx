@@ -1,8 +1,12 @@
 import React, {useEffect, useState} from 'react';
 import {
   Button,
+  Image,
   NativeEventEmitter,
   NativeModules,
+  PermissionsAndroid,
+  Platform,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -14,6 +18,7 @@ type DatState = {
   registrationState: string;
   deviceCount: number;
   sessionState: string;
+  streamState: string;
   mockDeviceReady: boolean;
   isSettingUpMock: boolean;
   canStartSession: boolean;
@@ -21,6 +26,10 @@ type DatState = {
   canResumeSession: boolean;
   canSimulateDisconnect: boolean;
   canRecoverConnection: boolean;
+  canCapture: boolean;
+  isCapturing: boolean;
+  captureCount: number;
+  lastCaptureUri?: string;
   canStopSession: boolean;
   message: string;
   error?: string;
@@ -34,6 +43,7 @@ type DatNativeModule = {
   resumeSession(): Promise<boolean>;
   simulateDisconnect(): Promise<boolean>;
   recoverConnection(): Promise<boolean>;
+  captureFrame(): Promise<string>;
   stopSession(): Promise<boolean>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
@@ -45,6 +55,7 @@ const initialState: DatState = {
   registrationState: 'UNAVAILABLE',
   deviceCount: 0,
   sessionState: 'IDLE',
+  streamState: 'STOPPED',
   mockDeviceReady: false,
   isSettingUpMock: false,
   canStartSession: false,
@@ -52,6 +63,9 @@ const initialState: DatState = {
   canResumeSession: false,
   canSimulateDisconnect: false,
   canRecoverConnection: false,
+  canCapture: false,
+  isCapturing: false,
+  captureCount: 0,
   canStopSession: false,
   message: 'Loading DAT bridge...',
 };
@@ -62,6 +76,29 @@ function App() {
   function showError(reason: unknown) {
     const message = reason instanceof Error ? reason.message : String(reason);
     setState(current => ({...current, error: message}));
+  }
+
+  async function setupMockDevice() {
+    if (!DatModule) {
+      throw new Error('DAT native bridge is unavailable.');
+    }
+
+    if (Platform.OS === 'android') {
+      const permission = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.CAMERA,
+        {
+          title: 'Camera access',
+          message: 'FieldCapture uses the phone camera as the mock glasses feed.',
+          buttonPositive: 'Allow',
+          buttonNegative: 'Cancel',
+        },
+      );
+      if (permission !== PermissionsAndroid.RESULTS.GRANTED) {
+        throw new Error('Camera permission is required for the mock glasses feed.');
+      }
+    }
+
+    await DatModule.setupMockDevice();
   }
 
   useEffect(() => {
@@ -85,7 +122,7 @@ function App() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" />
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.title}>FieldCapture</Text>
         <Text style={styles.subtitle}>React Native + DAT 1.0.1</Text>
 
@@ -93,6 +130,7 @@ function App() {
           <Status label="Registration" value={state.registrationState} />
           <Status label="Devices" value={String(state.deviceCount)} />
           <Status label="Session" value={state.sessionState} />
+          <Status label="Camera" value={state.streamState} />
         </View>
 
         <Text style={styles.message}>{state.message}</Text>
@@ -102,7 +140,7 @@ function App() {
           <Button
             title={state.isSettingUpMock ? 'Setting up...' : 'Set up mock glasses'}
             disabled={state.mockDeviceReady || state.isSettingUpMock}
-            onPress={() => DatModule?.setupMockDevice().catch(showError)}
+            onPress={() => setupMockDevice().catch(showError)}
           />
         </View>
 
@@ -157,10 +195,25 @@ function App() {
           </View>
         </View>
 
+        <View style={styles.button}>
+          <Button
+            title={state.isCapturing ? 'Capturing...' : 'Capture frame'}
+            disabled={!state.canCapture}
+            onPress={() => DatModule?.captureFrame().catch(showError)}
+          />
+        </View>
+
+        {state.lastCaptureUri ? (
+          <View style={styles.captureBlock}>
+            <Image source={{uri: state.lastCaptureUri}} style={styles.capture} />
+            <Text>Captured frames: {state.captureCount}</Text>
+          </View>
+        ) : null}
+
         <Text style={styles.note}>
-          Mock controls exercise the full DAT session lifecycle without glasses.
+          The phone camera is routed through Mock Device Kit as the glasses feed.
         </Text>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -176,7 +229,7 @@ function Status({label, value}: {label: string; value: string}) {
 
 const styles = StyleSheet.create({
   safeArea: {flex: 1, backgroundColor: '#ffffff'},
-  container: {flex: 1, padding: 24, gap: 12},
+  container: {flexGrow: 1, padding: 24, gap: 12},
   title: {fontSize: 28, fontWeight: '600'},
   subtitle: {color: '#555555'},
   statusBlock: {marginTop: 12, gap: 8},
@@ -187,6 +240,8 @@ const styles = StyleSheet.create({
   button: {marginTop: 8},
   actions: {flexDirection: 'row', gap: 12},
   actionButton: {flex: 1},
+  captureBlock: {gap: 8},
+  capture: {width: '100%', height: 220, resizeMode: 'contain', backgroundColor: '#eeeeee'},
   note: {marginTop: 8, color: '#666666', fontSize: 12},
 });
 
