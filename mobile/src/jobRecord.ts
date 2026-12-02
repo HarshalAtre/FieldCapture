@@ -1,0 +1,190 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const STORAGE_KEY = 'fieldcapture.currentJob.v1';
+
+export type FieldValue = {
+  value: string | null;
+  confidence: number;
+};
+
+export type QualitySnapshot = {
+  brightness: number;
+  blur: number;
+  centerDetail: number;
+};
+
+export type NameplateFields = {
+  make: FieldValue;
+  model: FieldValue;
+  serialNumber: FieldValue;
+  manufactureDate: FieldValue;
+};
+
+export type Evidence = {
+  id: string;
+  kind: 'nameplate' | 'damage';
+  capturedAt: string;
+  imageUri: string;
+  uploadStatus: 'pending' | 'uploaded';
+  quality: QualitySnapshot;
+  fields: Record<string, FieldValue>;
+};
+
+export type FieldNote = {
+  id: string;
+  createdAt: string;
+  text: string;
+  confidence: number;
+};
+
+export type DraftLineItem = {
+  code: string;
+  description: string;
+  unit: string;
+  reason: string;
+  confidence: number;
+};
+
+export type JobRecord = {
+  schemaVersion: '1.0';
+  jobId: string;
+  status: 'draft';
+  startedAt: string;
+  updatedAt: string;
+  evidence: Evidence[];
+  notes: FieldNote[];
+  draftLineItems: DraftLineItem[];
+};
+
+export const LINE_ITEM_CATALOG = [
+  {code: 'INS-MOISTURE', description: 'Inspect and document moisture', unit: 'each'},
+  {code: 'DRY-EXTRACT', description: 'Extract standing water', unit: 'sq ft'},
+  {code: 'DRY-AIRMOVER', description: 'Air mover', unit: 'day'},
+  {code: 'DRY-DEHUM', description: 'Dehumidifier', unit: 'day'},
+  {code: 'DEM-DRYWALL', description: 'Remove damaged drywall', unit: 'sq ft'},
+  {code: 'RPL-DRYWALL', description: 'Replace drywall', unit: 'sq ft'},
+  {code: 'FIN-PAINT', description: 'Prime and paint surface', unit: 'sq ft'},
+  {code: 'DEM-INSULATION', description: 'Remove wet insulation', unit: 'sq ft'},
+  {code: 'RPL-INSULATION', description: 'Replace insulation', unit: 'sq ft'},
+  {code: 'DEM-FLOOR', description: 'Remove damaged flooring', unit: 'sq ft'},
+  {code: 'RPL-SUBFLOOR', description: 'Replace damaged subfloor', unit: 'sq ft'},
+  {code: 'CLN-ANTIMIC', description: 'Apply antimicrobial treatment', unit: 'sq ft'},
+] as const;
+
+export function createJobRecord(): JobRecord {
+  const now = new Date().toISOString();
+  return {
+    schemaVersion: '1.0',
+    jobId: `job-${Date.now()}`,
+    status: 'draft',
+    startedAt: now,
+    updatedAt: now,
+    evidence: [],
+    notes: [],
+    draftLineItems: [],
+  };
+}
+
+export async function loadJobRecord(): Promise<JobRecord> {
+  const stored = await AsyncStorage.getItem(STORAGE_KEY);
+  if (!stored) {
+    return createJobRecord();
+  }
+  const parsed = JSON.parse(stored) as JobRecord;
+  return parsed.schemaVersion === '1.0' ? parsed : createJobRecord();
+}
+
+export async function saveJobRecord(job: JobRecord): Promise<void> {
+  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(job));
+}
+
+export function recordNameplate(
+  job: JobRecord,
+  fields: NameplateFields,
+  imageUri: string,
+  quality: QualitySnapshot,
+): JobRecord {
+  const now = new Date().toISOString();
+  const evidence: Evidence = {
+    id: 'nameplate-primary',
+    kind: 'nameplate',
+    capturedAt: now,
+    imageUri,
+    uploadStatus: 'pending',
+    quality,
+    fields,
+  };
+  return {
+    ...job,
+    updatedAt: now,
+    evidence: [...job.evidence.filter(item => item.id !== evidence.id), evidence],
+  };
+}
+
+export function recordNote(job: JobRecord, text: string, confidence: number): JobRecord {
+  const now = new Date().toISOString();
+  return {
+    ...job,
+    updatedAt: now,
+    notes: [
+      ...job.notes,
+      {id: `note-${Date.now()}`, createdAt: now, text, confidence},
+    ],
+  };
+}
+
+export function recordDamage(
+  job: JobRecord,
+  room: string,
+  surface: string,
+  speechConfidence: number,
+  imageUri: string,
+  quality: QualitySnapshot,
+): JobRecord {
+  const now = new Date().toISOString();
+  const evidence: Evidence = {
+    id: `damage-${Date.now()}`,
+    kind: 'damage',
+    capturedAt: now,
+    imageUri,
+    uploadStatus: 'pending',
+    quality,
+    fields: {
+      room: {value: room, confidence: speechConfidence},
+      surface: {value: surface, confidence: speechConfidence},
+      damageType: {value: null, confidence: 0},
+      roughSize: {value: null, confidence: 0},
+    },
+  };
+  const evidenceList = [...job.evidence, evidence];
+  return {
+    ...job,
+    updatedAt: now,
+    evidence: evidenceList,
+    draftLineItems: mapLineItems(evidenceList),
+  };
+}
+
+function mapLineItems(evidence: Evidence[]): DraftLineItem[] {
+  const damage = evidence.filter(item => item.kind === 'damage');
+  const codes = new Set<string>();
+  for (const item of damage) {
+    codes.add('INS-MOISTURE');
+    const surface = item.fields.surface?.value?.toLowerCase() ?? '';
+    if (surface.includes('wall') || surface.includes('ceiling')) {
+      codes.add('DEM-DRYWALL');
+      codes.add('RPL-DRYWALL');
+      codes.add('FIN-PAINT');
+    }
+    if (surface.includes('floor') || surface.includes('subfloor')) {
+      codes.add('DEM-FLOOR');
+      codes.add('RPL-SUBFLOOR');
+    }
+  }
+
+  return LINE_ITEM_CATALOG.filter(item => codes.has(item.code)).map(item => ({
+    ...item,
+    reason: 'Drafted from captured damage evidence; quantity requires review.',
+    confidence: 0.55,
+  }));
+}

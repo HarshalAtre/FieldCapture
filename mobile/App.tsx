@@ -13,6 +13,14 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {
+  loadJobRecord,
+  recordDamage,
+  recordNameplate,
+  recordNote,
+  saveJobRecord,
+  type JobRecord,
+} from './src/jobRecord';
 
 type DatState = {
   registrationState: string;
@@ -103,12 +111,18 @@ function App() {
   const [state, setState] = useState(initialState);
   const [lastCommand, setLastCommand] = useState<ParsedCommand>();
   const [nameplateAttempts, setNameplateAttempts] = useState<NameplateExtraction[]>([]);
+  const [job, setJob] = useState<JobRecord>();
+  const [jobLoaded, setJobLoaded] = useState(false);
+  const [showJobJson, setShowJobJson] = useState(false);
   const nameplate = useMemo(
     () => combineNameplateAttempts(nameplateAttempts),
     [nameplateAttempts],
   );
   const handledTranscriptId = useRef(0);
   const handledOcrId = useRef(0);
+  const handledJobOcrId = useRef(0);
+  const handledCaptureCount = useRef(0);
+  const pendingDamage = useRef<ParsedCommand | undefined>(undefined);
 
   const showError = useCallback((reason: unknown) => {
     const message = reason instanceof Error ? reason.message : String(reason);
@@ -152,6 +166,21 @@ function App() {
   }
 
   useEffect(() => {
+    loadJobRecord()
+      .then(storedJob => {
+        setJob(storedJob);
+        setJobLoaded(true);
+      })
+      .catch(showError);
+  }, [showError]);
+
+  useEffect(() => {
+    if (jobLoaded && job) {
+      saveJobRecord(job).catch(showError);
+    }
+  }, [job, jobLoaded, showError]);
+
+  useEffect(() => {
     if (!DatModule) {
       setState(current => ({
         ...current,
@@ -184,6 +213,18 @@ function App() {
     );
     setLastCommand(command);
 
+    if (command.type === 'note' && command.text) {
+      setJob(current =>
+        current
+          ? recordNote(current, command.text!, command.confidence)
+          : current,
+      );
+    }
+
+    if (command.type === 'capture_damage') {
+      pendingDamage.current = command;
+    }
+
     if (command.type === 'capture_nameplate' || command.type === 'capture_damage') {
       const captureType =
         command.type === 'capture_nameplate' ? 'nameplate' : 'damage';
@@ -199,6 +240,81 @@ function App() {
     const attempt = parseNameplate(state.ocrText, state.ocrLinesJson);
     setNameplateAttempts(current => [...current, attempt]);
   }, [state.ocrId, state.ocrText, state.ocrLinesJson]);
+
+  useEffect(() => {
+    if (
+      !nameplate ||
+      !state.lastCaptureUri ||
+      state.qualityStatus !== 'ACCEPTED' ||
+      state.ocrId === 0 ||
+      state.ocrId <= handledJobOcrId.current
+    ) {
+      return;
+    }
+
+    handledJobOcrId.current = state.ocrId;
+    setJob(current =>
+      current
+        ? recordNameplate(current, nameplate, state.lastCaptureUri!, {
+            brightness: state.brightnessScore,
+            blur: state.blurScore,
+            centerDetail: state.framingScore,
+          })
+        : current,
+    );
+  }, [
+    nameplate,
+    state.ocrId,
+    state.lastCaptureUri,
+    state.qualityStatus,
+    state.brightnessScore,
+    state.blurScore,
+    state.framingScore,
+  ]);
+
+  useEffect(() => {
+    if (
+      state.captureCount === 0 ||
+      state.captureCount <= handledCaptureCount.current
+    ) {
+      return;
+    }
+    handledCaptureCount.current = state.captureCount;
+    const command = pendingDamage.current;
+    pendingDamage.current = undefined;
+
+    if (
+      command?.type !== 'capture_damage' ||
+      state.qualityStatus !== 'ACCEPTED' ||
+      !state.lastCaptureUri
+    ) {
+      return;
+    }
+
+    setJob(current =>
+      current
+        ? recordDamage(
+            current,
+            command.room ?? '',
+            command.surface ?? '',
+            command.confidence,
+            state.lastCaptureUri!,
+            {
+              brightness: state.brightnessScore,
+              blur: state.blurScore,
+              centerDetail: state.framingScore,
+            },
+          )
+        : current,
+    );
+  }, [
+    state.captureCount,
+    state.qualityStatus,
+    state.lastCaptureUri,
+    state.brightnessScore,
+    state.blurScore,
+    state.framingScore,
+  ]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -357,6 +473,29 @@ function App() {
             </Text>
           ) : null}
         </View>
+
+        {job ? (
+          <View style={styles.commandBlock}>
+            <Text style={styles.commandTitle}>Current job</Text>
+            <Text>Job ID: {job.jobId}</Text>
+            <Text>Evidence: {job.evidence.length}</Text>
+            <Text>Notes: {job.notes.length}</Text>
+            <Text>
+              Pending uploads:{' '}
+              {job.evidence.filter(item => item.uploadStatus === 'pending').length}
+            </Text>
+            <Text>Draft line items: {job.draftLineItems.length}</Text>
+            <Button
+              title={showJobJson ? 'Hide job JSON' : 'Show job JSON'}
+              onPress={() => setShowJobJson(current => !current)}
+            />
+            {showJobJson ? (
+              <Text selectable style={styles.commandJson}>
+                {JSON.stringify(job, null, 2)}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
 
         <Text style={styles.note}>
           The phone camera is routed through Mock Device Kit as the glasses feed.
