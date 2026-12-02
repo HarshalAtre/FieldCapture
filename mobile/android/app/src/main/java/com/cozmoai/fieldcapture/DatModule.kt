@@ -34,6 +34,7 @@ import com.meta.wearable.dat.mockdevice.api.speech.MockSpeechSource
 import com.meta.wearable.dat.speech.Speech
 import com.meta.wearable.dat.speech.addSpeech
 import com.meta.wearable.dat.speech.types.SpeechState
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.max
@@ -45,8 +46,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
+import android.util.Base64
 
 class DatModule(
     private val context: ReactApplicationContext,
@@ -54,6 +58,7 @@ class DatModule(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mockDeviceKit = MockDeviceKit.getInstance(context.applicationContext)
     private val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+    private val captureMutex = Mutex()
 
     private var registrationState = RegistrationState.UNAVAILABLE
     private var deviceCount = 0
@@ -81,6 +86,8 @@ class DatModule(
     private var ocrText = ""
     private var ocrLinesJson = "[]"
     private var ocrId = 0
+    private var previewUri: String? = null
+    private var previewGuidance = "Waiting for the DAT camera stream."
     private var message = "Set up the mock glasses to begin."
     private var error: String? = null
     private var listenerCount = 0
@@ -94,6 +101,7 @@ class DatModule(
     private var sessionErrorJob: Job? = null
     private var streamStateJob: Job? = null
     private var streamErrorJob: Job? = null
+    private var previewJob: Job? = null
     private var speechStateJob: Job? = null
     private var transcriptionJob: Job? = null
     private var speechErrorJob: Job? = null
@@ -218,7 +226,7 @@ class DatModule(
         emitState()
 
         scope.launch {
-            activeStream.capturePhoto().fold(
+            captureMutex.withLock { activeStream.capturePhoto() }.fold(
                 onSuccess = { photo ->
                     scope.launch {
                         try {
@@ -498,11 +506,18 @@ class DatModule(
                 message = when (state) {
                     StreamState.STARTING -> "Camera stream is starting..."
                     StreamState.STARTED -> "Camera connected. Waiting for frames..."
-                    StreamState.STREAMING -> "Phone camera is streaming through the mock glasses."
+                    StreamState.STREAMING -> {
+                        startAlignmentPreview(activeStream)
+                        "Phone camera is streaming through the mock glasses."
+                    }
                     StreamState.PAUSED -> "Camera stream paused."
                     StreamState.STOPPING -> "Camera stream is stopping..."
                     StreamState.STOPPED -> "Camera stream stopped."
                     StreamState.CLOSED -> "Camera stream closed."
+                }
+                if (state != StreamState.STREAMING) {
+                    previewJob?.cancel()
+                    previewJob = null
                 }
                 emitState()
             }
@@ -713,13 +728,74 @@ class DatModule(
         OcrResult(result.text.trim(), lines.toString())
     }
 
+    private fun startAlignmentPreview(activeStream: Stream) {
+        if (previewJob?.isActive == true) return
+
+        previewJob = scope.launch {
+            while (true) {
+                delay(PREVIEW_INTERVAL_MS)
+                if (isCapturing || streamState != StreamState.STREAMING) continue
+
+                var previewPhoto: PhotoData? = null
+                captureMutex.withLock {
+                    if (!isCapturing) {
+                        activeStream.capturePhoto().fold(
+                            onSuccess = { previewPhoto = it },
+                            onFailure = { _, _ -> Unit },
+                        )
+                    }
+                }
+
+                val photo = previewPhoto ?: continue
+                val quality = analyzePhoto(photo)
+                val encoded = encodePreview(photo) ?: continue
+                previewUri = encoded
+                previewGuidance = if (quality.issues.isEmpty()) {
+                    "Ready to capture."
+                } else {
+                    "Adjust before capture: ${quality.issues.joinToString(", ")}."
+                }
+                emitState()
+            }
+        }
+    }
+
+    private suspend fun encodePreview(photo: PhotoData): String? = withContext(Dispatchers.Default) {
+        val source = when (photo) {
+            is PhotoData.Bitmap -> photo.bitmap
+            is PhotoData.HEIC -> {
+                val buffer = photo.data.duplicate().apply { rewind() }
+                val bytes = ByteArray(buffer.remaining())
+                buffer.get(bytes)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }
+        } ?: return@withContext null
+
+        val largestSide = max(source.width, source.height).coerceAtLeast(1)
+        val scale = (PREVIEW_MAX_SIDE.toFloat() / largestSide).coerceAtMost(1f)
+        val width = (source.width * scale).toInt().coerceAtLeast(1)
+        val height = (source.height * scale).toInt().coerceAtLeast(1)
+        val scaled = Bitmap.createScaledBitmap(source, width, height, true)
+        val output = ByteArrayOutputStream()
+        if (!scaled.compress(Bitmap.CompressFormat.JPEG, 60, output)) {
+            if (scaled !== source) scaled.recycle()
+            return@withContext null
+        }
+        if (scaled !== source) scaled.recycle()
+        "data:image/jpeg;base64,${Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)}"
+    }
+
     private fun clearCameraState() {
         streamStateJob?.cancel()
         streamErrorJob?.cancel()
+        previewJob?.cancel()
+        previewJob = null
         camera = null
         stream = null
         streamState = StreamState.STOPPED
         isCapturing = false
+        previewUri = null
+        previewGuidance = "Waiting for the DAT camera stream."
     }
 
     private fun clearSpeechState() {
@@ -757,6 +833,8 @@ class DatModule(
         putString("ocrText", ocrText)
         putString("ocrLinesJson", ocrLinesJson)
         putInt("ocrId", ocrId)
+        previewUri?.let { putString("previewUri", it) }
+        putString("previewGuidance", previewGuidance)
         putBoolean(
             "canSimulateDisconnect",
             !connectionDropped &&
@@ -799,6 +877,8 @@ class DatModule(
         private const val MIN_BRIGHTNESS = 45.0
         private const val MIN_BLUR_SCORE = 650.0
         private const val MIN_CENTER_DETAIL_RATIO = 0.18
+        private const val PREVIEW_INTERVAL_MS = 1200L
+        private const val PREVIEW_MAX_SIDE = 360
     }
 
     private data class QualityResult(

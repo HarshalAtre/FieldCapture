@@ -43,6 +43,8 @@ type DatState = {
   ocrText: string;
   ocrLinesJson: string;
   ocrId: number;
+  previewUri?: string;
+  previewGuidance: string;
   canStopSession: boolean;
   message: string;
   error?: string;
@@ -92,6 +94,7 @@ const initialState: DatState = {
   ocrText: '',
   ocrLinesJson: '[]',
   ocrId: 0,
+  previewGuidance: 'Waiting for the DAT camera stream.',
   canStopSession: false,
   message: 'Loading DAT bridge...',
 };
@@ -216,6 +219,14 @@ function App() {
         {state.error ? <Text style={styles.error}>{state.error}</Text> : null}
         {state.lastTranscript ? (
           <Text style={styles.transcript}>Heard: {state.lastTranscript}</Text>
+        ) : null}
+
+        {state.previewUri ? (
+          <View style={styles.previewBlock}>
+            <Text style={styles.commandTitle}>DAT alignment preview (~1 FPS)</Text>
+            <Image source={{uri: state.previewUri}} style={styles.preview} />
+            <Text>{state.previewGuidance}</Text>
+          </View>
         ) : null}
 
         <View style={styles.button}>
@@ -380,6 +391,8 @@ const styles = StyleSheet.create({
   actionButton: {flex: 1},
   captureBlock: {gap: 8},
   capture: {width: '100%', height: 220, resizeMode: 'contain', backgroundColor: '#eeeeee'},
+  previewBlock: {gap: 8, padding: 12, backgroundColor: '#f2f2f2'},
+  preview: {width: '100%', height: 280, resizeMode: 'contain', backgroundColor: '#111111'},
   commandBlock: {gap: 4, padding: 12, backgroundColor: '#f2f2f2'},
   qualityBlock: {gap: 4, padding: 12, backgroundColor: '#f2f2f2'},
   qualityAccepted: {fontWeight: '600', color: '#087f23'},

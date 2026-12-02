@@ -34,6 +34,7 @@ Implemented in React Native:
 - On-device brightness, blur, and center-framing checks with retake guidance.
 - Offline ML Kit nameplate OCR with positioned field parsing, confidence scores, and multi-capture
   consensus.
+- A low-rate DAT alignment preview for Mock Device testing before capture.
 - A directly installable, non-debuggable Android release APK.
 
 Not implemented yet:
@@ -105,6 +106,14 @@ Preliminary manual testing is not the final evaluation: individual fields were d
 roughly 6 of 10 ordinary full-label attempts, while a sharp, close, well-framed capture extracted all
 four required fields in one attempt. Formal accuracy will be reported only after the 40-frame test
 set exists.
+
+## Alignment preview tradeoff
+
+The React Native screen updates its DAT alignment preview roughly once per second. Each update uses
+an in-stream photo from the same Mock Device feed, compresses it, and crosses the native bridge. A
+video-rate preview would compete with the real capture path and add avoidable CPU, memory, and bridge
+traffic. A production video preview would instead use a dedicated native rendering surface; that is
+outside this small test app's scope.
 
 ## Review workflow
 

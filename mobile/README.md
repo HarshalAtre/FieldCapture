@@ -23,6 +23,7 @@ Everything in this prototype is free to build and run. No paid API or trial is c
 - Recognize the three field commands through DAT Speech and parse them in TypeScript.
 - Reject dark, blurry, or badly centered captures before extraction.
 - Extract nameplate fields offline with bundled ML Kit OCR and combine evidence across retakes.
+- Show a low-rate preview from the same DAT stream to align mock captures.
 - Build a directly installable Android release APK.
 - Initialize React Native before DAT so both SDKs share SoLoader safely.
 
