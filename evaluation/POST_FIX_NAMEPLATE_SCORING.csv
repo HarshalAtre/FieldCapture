@@ -1,0 +1,30 @@
+frame,field,expected,actual,correct,notes
+N01,make,Godrej,Godrej,true,Exact normalized match
+N01,model,RT EON 241 P 3.4,RT E0N 241 P 3.4,false,O was normalized to zero in a multi-word model
+N01,manufacture_date,2017,2017,true,Exact normalized match
+N02,make,Hammer,Hammer,true,Exact normalized match
+N02,model,HBTS001,HBTS001,true,Compact-code O/zero normalization
+N02,manufacture_date,April 2025,April 2025,true,Exact normalized match
+N03,model,MG-203,MG-203,true,Item-number label and punctuation normalization
+N04,make,realme,realme,true,Exact normalized match
+N04,model,RMC2501,RMC2501,true,Exact normalized match
+N04,serial_number,260316952501200678,260316952501200578,false,Raw OCR substituted one digit
+N04,manufacture_date,July 2026,JULY-2026,true,Normalized punctuation and case match
+N05,make,HP,HP,true,Product-title maker extraction
+N05,model,14s-fq1089AU,1)EC,false,Small etched model was badly read by OCR
+N05,serial_number,5CD22507S1,5CD22507S1,true,Inline SN extraction
+N06,make,Lloyd,LLOYD,true,Exact normalized match
+N06,model,GLS15I3FWSEV,GLS1513FWSEV,false,Raw OCR confused I and 1
+N06,manufacture_date,2024,2024,true,Model/year pairing
+N07,make,Sinocare,sinocare,true,Non-generic company email domain
+N07,model,Safe AQ max III,Safe AQ max III,true,Roman-numeral OCR normalization
+N07,serial_number,6DPCGR01178,6DPCGRO1 01178,false,Raw OCR split the value and confused O and zero
+N08,make,Tata 1mg,TATA 1MG,true,Marketed-by extraction
+N08,model,BP-05,T1AG,false,OCR did not preserve the printed model
+N08,manufacture_date,March 2023,2026-0,false,OCR did not preserve the printed date
+N09,make,Bajaj,Bajaj,true,Marketed-by extraction
+N09,model,TMH150 (480118),TMH50 (480118),false,Raw OCR dropped the digit 1
+N09,serial_number,N118 0424 29208,N118 0424 29208,true,Serial label with spaces
+N10,make,vivo,vivO,true,Case-insensitive normalized match
+N10,model,V9082H0A0-IN,V9082H0A0-IN,true,Compact-code O/zero normalization
+N10,serial_number,315B25308403DAA02,315B25308403DAA2,false,Raw OCR omitted a zero

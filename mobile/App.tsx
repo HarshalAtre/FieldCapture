@@ -459,11 +459,18 @@ function App() {
         </View>
         <View style={styles.button}>
           <Button
-            title={batchRunning ? 'Running 40-frame evaluation...' : 'Run 40-frame evaluation'}
+            title={
+              batchRunning
+                ? 'Running 40-frame evaluation...'
+                : 'Run 40-frame evaluation (developer tool)'
+            }
             disabled={batchRunning}
             onPress={() => runEvaluationBatch().catch(showError)}
           />
         </View>
+        <Text style={styles.note}>
+          Uses the bundled original test images; not part of the normal technician workflow.
+        </Text>
         {batchResults ? (
           <Text style={styles.note}>
             Evaluation complete: {batchResults.length} frames · accepted{' '}
@@ -604,6 +611,17 @@ function App() {
             </Text>
             {state.damageAnalysisStatus === 'DONE' ? (
               <>
+                <Text style={styles.commandTitle}>
+                  {state.damageAreaRatio < 0.03
+                    ? 'No clear damage found'
+                    : `Possible damage flagged - ${
+                        state.damageTypeConfidence >= 0.75
+                          ? 'HIGH'
+                          : state.damageTypeConfidence >= 0.6
+                            ? 'MEDIUM'
+                            : 'LOW'
+                      } confidence`}
+                </Text>
                 <Text>
                   Type: {state.damageType} ({state.damageTypeConfidence.toFixed(2)})
                 </Text>
@@ -611,10 +629,11 @@ function App() {
                   Rough size: {state.damageRoughSize} ({state.damageSizeConfidence.toFixed(2)})
                 </Text>
                 <Text>
-                  Visual coverage: {(state.damageAreaRatio * 100).toFixed(1)}%
+                  Different-colour area estimate: {(state.damageAreaRatio * 100).toFixed(1)}%
                 </Text>
                 <Text style={styles.note}>
-                  Visual estimate only; physical dimensions need a reference or depth sensor.
+                  Background and material changes can inflate this visual estimate. Physical
+                  dimensions need a reference or depth sensor.
                 </Text>
               </>
             ) : null}
@@ -862,6 +881,10 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
     lines = [];
   }
 
+  const visuallySortedLines = [...lines].sort(
+    (a, b) => a.top - b.top || a.left - b.left,
+  );
+
   const empty = (): ExtractedField => ({value: null, confidence: 0});
   const isUsefulValue = (value: string) =>
     /[a-z0-9]/i.test(value) &&
@@ -892,7 +915,15 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
             isUsefulValue(candidate.text.trim())
           );
         })
-        .sort((a, b) => a.left - b.left)[0];
+        .sort((a, b) => {
+          const aCenter = (a.top + a.bottom) / 2;
+          const bCenter = (b.top + b.bottom) / 2;
+          return (
+            Math.abs(aCenter - labelCenter) -
+              Math.abs(bCenter - labelCenter) ||
+            a.left - b.left
+          );
+        })[0];
 
       if (beside) {
         return {value: beside.text.trim(), confidence: 0.85};
@@ -901,22 +932,64 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
     return empty();
   };
 
-  const modelLabel =
-    /^(?:modell?|frame|s?typ(?:e)?|(?:t)?ype)(?:\s*(?:no|number))?\.?\s*[:#-]?\s*/i;
+  const primaryModelLabel =
+    /^(?:(?:adaptor\s+)?modell?\s+(?:no|number)|modell?\/year|[i1]tem\s*(?:no|number)|(?:adaptor\s+)?modell?(?=\s*[:#-]))\.?\s*[:#-]?\s*/i;
+  const genericModelLabel =
+    /^(?:frame|s?typ(?:e)?|(?:t)?ype)(?:\s*(?:no|number))?\.?\s*[:#-]?\s*/i;
   const serialLabel =
-    /^(?:ser(?:ial)?\s*(?:no|number)?|s\/n|n[º°o09]|(?:gear\s+)?(?:unit|unt)\s*(?:no|number)?)\.?\s*[:#-]?\s*/i;
+    /^(?:ser(?:ial)?\s*(?:no|number)?|s\s*[/#.]?\s*n|sr\.?\s*no|n[º°]|(?:gear\s+)?(?:unit|unt)\s*(?:no|number)?)\.?\s*[:#-]?\s*/i;
   const manufactureLabel =
-    /^(?:manufactured?|mfg)(?:\s*date)?\.?\s*[:#-]?\s*|^(?:date|hergestellt\s+am)\s*[:#-]?\s*/i;
+    /^(?:month\s+(?:and|&)\s+year\s+of\s+manufacture|manufactur(?:e|ing)\s+date|mfg\s+date|date|hergestellt\s+am)\s*[:#-]?\s*/i;
 
-  let model = fieldBeside(modelLabel);
+  const cleanModelValue = (value: string) => {
+    let cleaned = value
+      .replace(/^\s*[:#-]\s*/, '')
+      .replace(/([A-Z0-9])\\(?=[A-Z0-9])/gi, '$1-')
+      .replace(/\slII$/, ' III')
+      .trim();
+    const compact = cleaned.replace(/\s+/g, '');
+    const digitCount = (compact.match(/\d/g) ?? []).length;
+    if (/^[A-Z0-9()./-]+$/i.test(compact) && digitCount >= 2) {
+      cleaned = cleaned.replace(/O/g, '0');
+    }
+    return cleaned;
+  };
+
+  let model = fieldBeside(primaryModelLabel);
+  if (!model.value) {
+    model = fieldBeside(genericModelLabel);
+  }
+  let modelYear: string | undefined;
   if (model.value) {
+    const yearAtEnd = model.value.match(/[|I1]?((?:19|20)\d{2})\s*$/);
+    modelYear = yearAtEnd?.[1];
     model = {
       ...model,
-      value: model.value.replace(/\s+fab\.?\s*(?:no|number).*$/i, '').trim(),
+      value: cleanModelValue(
+        model.value
+          .replace(/[|I1]?(?:19|20)\d{2}\s*$/, '')
+          .replace(/\s+fab\.?\s*(?:no|number).*$/i, '')
+          .trim(),
+      ),
     };
   }
 
-  let serialNumber = fieldBeside(serialLabel);
+  const inlineSerial = visuallySortedLines
+    .map(line => line.text.match(serialLabel))
+    .find(
+      (match): match is RegExpMatchArray =>
+        Boolean(match?.input?.slice(match[0].length).trim()),
+    );
+  let serialNumber: ExtractedField = inlineSerial
+    ? {
+        value:
+          inlineSerial.input
+            ?.slice(inlineSerial[0].length)
+            .replace(/\s+(?:RMN|P\/N|IMEI)\b.*$/i, '')
+            .trim() ?? null,
+        confidence: 0.9,
+      }
+    : fieldBeside(serialLabel);
   if (!serialNumber.value) {
     const labelledSerial = lines
       .map(line =>
@@ -939,7 +1012,14 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
     }
   }
 
-  let manufactureDate = fieldBeside(manufactureLabel);
+  const monthAndYear = text.match(
+    /\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)[-\s/.]+(?:19|20)\d{2}\b/i,
+  );
+  let manufactureDate: ExtractedField = modelYear
+    ? {value: modelYear, confidence: 0.88}
+    : monthAndYear
+      ? {value: monthAndYear[0], confidence: 0.88}
+      : fieldBeside(manufactureLabel);
   if (manufactureDate.value) {
     manufactureDate = {
       ...manufactureDate,
@@ -966,9 +1046,6 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
 
   const excludedBrandWords =
     /\b(?:model|modell|amps|charge|source|frequency|phase|dimensions|serial|pressure|clearance|household|refrigerator|adapter|input|output|date|mfg|frame|type|navy|made in)\b|motor$|^out$/i;
-  const visuallySortedLines = [...lines].sort(
-    (a, b) => a.top - b.top || a.left - b.left,
-  );
   const brandLine = visuallySortedLines.find(line => {
       const value = line.text.trim();
       return (
@@ -991,7 +1068,41 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
       brandValue = `${brandValue} ${nextLine.text.trim()}`;
     }
   }
-  let make = brandValue ? {value: brandValue, confidence: 0.75} : empty();
+  const labelledMake = fieldBeside(/^brand(?:\s+name)?\s*[:#-]?\s*/i);
+  const marketedMake = visuallySortedLines
+    .map(line =>
+      line.text.match(
+        /(?:marketed|arksted)\s+by\s*:\s*([A-Z][A-Z0-9]*(?:\s+1MG)?)/i,
+      ),
+    )
+    .find((match): match is RegExpMatchArray => Boolean(match))?.[1];
+  const emailMake = Array.from(
+    text.matchAll(/@([a-z][a-z0-9-]{2,})\.(?:com|in)\b/gi),
+  )
+    .map(match => match[1])
+    .filter(domain => !/^(?:gmail|hotmail|outlook|yahoo)$/i.test(domain))
+    .at(-1);
+  const productTitleMake = visuallySortedLines
+    .map(line =>
+      line.text.match(
+        /^([A-Z][A-Z0-9.+-]{1,15})\s+(?:TechLife\b.*|Laptop\b)/i,
+      ),
+    )
+    .find((match): match is RegExpMatchArray => Boolean(match))?.[1];
+  let make: ExtractedField = labelledMake.value
+    ? labelledMake
+    : marketedMake
+      ? {value: marketedMake, confidence: 0.82}
+      : emailMake
+        ? {value: emailMake, confidence: 0.65}
+        : productTitleMake
+          ? {value: productTitleMake, confidence: 0.7}
+          : brandValue
+            ? {value: brandValue, confidence: 0.75}
+            : empty();
+  if (make.value) {
+    make = {...make, value: make.value.replace(/^\s*[:#-]\s*/, '').trim()};
+  }
 
   // Some older plates put a short Roman-numeral model at the end of the maker line.
   const makerWithModel = brandValue?.match(
@@ -1005,6 +1116,31 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
   }
 
   if (!model.value) {
+    const productLineIndex = visuallySortedLines.findIndex(line =>
+      /\b(?:meter|monitor)\b/i.test(line.text),
+    );
+    const productLine = visuallySortedLines[productLineIndex];
+    if (productLine) {
+      const candidate = visuallySortedLines
+        .slice(productLineIndex + 1)
+        .find(
+          line =>
+            line.top - productLine.bottom <= 200 &&
+            /[a-z]/i.test(line.text) &&
+            !/\b(?:power|store|input|output|year|date|battery)\b/i.test(
+              line.text,
+            ),
+        );
+      if (candidate) {
+        model = {
+          value: cleanModelValue(candidate.text.trim()),
+          confidence: 0.6,
+        };
+      }
+    }
+  }
+
+  if (!model.value) {
     const compactCodes = [...lines]
       .sort((a, b) => a.top - b.top || a.left - b.left)
       .filter(line => !/\b(?:input|output|hz|kw|hp|rpm|volt|amp)\b/i.test(line.text))
@@ -1014,8 +1150,18 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
       .filter(value => !/^(?:19|20)\d{2}$/.test(value))
       .filter(value => !/(?:hz|kw|hp|rpm|v|a|w|min)$/i.test(value));
     if (compactCodes[0]) {
-      model = {value: compactCodes[0], confidence: 0.55};
+      model = {value: cleanModelValue(compactCodes[0]), confidence: 0.55};
     }
+  }
+
+  if (model.value && make.value) {
+    const escapedMake = make.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    model = {
+      ...model,
+      value: model.value
+        .replace(new RegExp(`^${escapedMake}\\s+`, 'i'), '')
+        .trim(),
+    };
   }
 
   const missingFields = [

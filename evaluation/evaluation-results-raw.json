@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T14:15:31.423628Z",
+  "generatedAt": "2026-12-03T16:05:35.430054Z",
   "imageCount": 40,
   "results": [
     {
@@ -12,7 +12,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 113
+      "latencyMs": 45
     },
     {
       "fileName": "B02_blurry.jpg",
@@ -24,7 +24,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 55
+      "latencyMs": 50
     },
     {
       "fileName": "B03_blurry.jpg",
@@ -36,7 +36,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 46
+      "latencyMs": 45
     },
     {
       "fileName": "B04_blurry.jpg",
@@ -48,7 +48,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 54
+      "latencyMs": 45
     },
     {
       "fileName": "B05_blurry.jpg",
@@ -60,7 +60,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 44
+      "latencyMs": 47
     },
     {
       "fileName": "B06_blurry.jpg",
@@ -72,7 +72,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 51
+      "latencyMs": 57
     },
     {
       "fileName": "B07_blurry.jpg",
@@ -82,7 +82,7 @@
       "blur": 2015.2830919753405,
       "centerDetail": 0.3430831103203911,
       "issues": [],
-      "latencyMs": 55
+      "latencyMs": 57
     },
     {
       "fileName": "B08_blurry.jpg",
@@ -94,7 +94,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 44
+      "latencyMs": 41
     },
     {
       "fileName": "B09_blurry.jpg",
@@ -106,7 +106,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 54
+      "latencyMs": 45
     },
     {
       "fileName": "B10_blurry.jpg",
@@ -116,148 +116,157 @@
       "blur": 656.3234708184568,
       "centerDetail": 0.2968002627182775,
       "issues": [],
-      "latencyMs": 50
+      "latencyMs": 47
     },
     {
-      "fileName": "D01_ceiling_water_spot.jpg",
+      "fileName": "D01_cracked_peeling_wall.jpg",
       "category": "damage",
       "qualityStatus": "ACCEPTED",
-      "brightness": 150.8178125,
-      "blur": 1746.032877162131,
-      "centerDetail": 0.27001733102253034,
+      "brightness": 161.05385416666667,
+      "blur": 964.8557669179787,
+      "centerDetail": 0.2073409083380263,
       "issues": [],
       "damageType": "visible surface discoloration",
       "damageTypeConfidence": 0.48,
-      "damageRoughSize": "small (~5% of frame)",
+      "damageRoughSize": "large (~42% of frame)",
       "damageSizeConfidence": 0.45,
-      "damageAreaRatio": 0.05665391156462585,
-      "latencyMs": 20
+      "damageAreaRatio": 0.4236819727891156,
+      "latencyMs": 47
     },
     {
-      "fileName": "D02_peeling_sheetrock.jpg",
+      "fileName": "D02_chipped_plaster_wall.jpg",
       "category": "damage",
       "qualityStatus": "ACCEPTED",
-      "brightness": 126.04412715517242,
-      "blur": 156.43788879316472,
-      "centerDetail": 0.39319856965627964,
+      "brightness": 137.02895833333332,
+      "blur": 1392.7460476237175,
+      "centerDetail": 0.30553686868868557,
       "issues": [],
       "damageType": "possible water staining or dark discoloration",
       "damageTypeConfidence": 0.58,
+      "damageRoughSize": "medium (~21% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.21279761904761904,
+      "latencyMs": 107
+    },
+    {
+      "fileName": "D03_cracked_spotted_wall.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 156.42114583333333,
+      "blur": 719.4695288506458,
+      "centerDetail": 0.2400326952153429,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
+      "damageRoughSize": "large (~98% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.9820365646258503,
+      "latencyMs": 48
+    },
+    {
+      "fileName": "D04_spotted_ceiling_corner.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 136.30114583333332,
+      "blur": 262.7369289024112,
+      "centerDetail": 0.33764222767054036,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
+      "damageRoughSize": "medium (~27% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.27561649659863946,
+      "latencyMs": 117
+    },
+    {
+      "fileName": "D05_stained_cracked_tile.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 143.55796875,
+      "blur": 632.0196985152443,
+      "centerDetail": 0.35050417500419107,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
+      "damageRoughSize": "large (~35% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.3594812925170068,
+      "latencyMs": 101
+    },
+    {
+      "fileName": "D06_broken_tile_plaster.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 107.89489583333334,
+      "blur": 1504.708913564634,
+      "centerDetail": 0.28437951826584273,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
+      "damageRoughSize": "large (~38% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.38552295918367346,
+      "latencyMs": 104
+    },
+    {
+      "fileName": "D07_stained_panel_holes.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 117.30307291666666,
+      "blur": 1403.9884646157057,
+      "centerDetail": 0.3244035618024879,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
       "damageRoughSize": "small (~7% of frame)",
       "damageSizeConfidence": 0.45,
-      "damageAreaRatio": 0.07186411149825785,
-      "latencyMs": 10
+      "damageAreaRatio": 0.07748724489795919,
+      "latencyMs": 114
     },
     {
-      "fileName": "D03_water_damaged_wall.jpg",
+      "fileName": "D08_peeling_paint_wall.jpg",
       "category": "damage",
       "qualityStatus": "ACCEPTED",
-      "brightness": 120.56090801886792,
-      "blur": 9498.843648459551,
-      "centerDetail": 0.3160374009642942,
-      "issues": [],
-      "damageType": "possible water staining or dark discoloration",
-      "damageTypeConfidence": 0.58,
-      "damageRoughSize": "large (~65% of frame)",
-      "damageSizeConfidence": 0.45,
-      "damageAreaRatio": 0.6556625939849624,
-      "latencyMs": 35
-    },
-    {
-      "fileName": "D04_concrete_water_stain.jpg",
-      "category": "damage",
-      "qualityStatus": "ACCEPTED",
-      "brightness": 147.78854166666667,
-      "blur": 5400.147037942624,
-      "centerDetail": 0.27439649699672813,
-      "issues": [],
-      "damageType": "possible water staining or dark discoloration",
-      "damageTypeConfidence": 0.58,
-      "damageRoughSize": "medium (~17% of frame)",
-      "damageSizeConfidence": 0.45,
-      "damageAreaRatio": 0.171875,
-      "latencyMs": 23
-    },
-    {
-      "fileName": "D05_bathroom_peeling_wall.jpg",
-      "category": "damage",
-      "qualityStatus": "ACCEPTED",
-      "brightness": 111.70034722222222,
-      "blur": 346.17511889407996,
-      "centerDetail": 0.2024999848595878,
+      "brightness": 145.851875,
+      "blur": 353.19655202371047,
+      "centerDetail": 0.3788360824237678,
       "issues": [],
       "damageType": "visible surface discoloration",
       "damageTypeConfidence": 0.48,
-      "damageRoughSize": "medium (~17% of frame)",
+      "damageRoughSize": "medium (~12% of frame)",
       "damageSizeConfidence": 0.45,
-      "damageAreaRatio": 0.17647058823529413,
-      "latencyMs": 13
+      "damageAreaRatio": 0.1254251700680272,
+      "latencyMs": 101
     },
     {
-      "fileName": "D06_mouldy_drywall.png",
-      "category": "damage",
-      "qualityStatus": "RETAKE",
-      "brightness": 208.196875,
-      "blur": 387.473338052802,
-      "centerDetail": 0.1544120351638651,
-      "issues": [
-        "subject is outside the center"
-      ],
-      "latencyMs": 29
-    },
-    {
-      "fileName": "D07_moisture_roof_damage.jpg",
+      "fileName": "D09_mould_wall_seam.jpg",
       "category": "damage",
       "qualityStatus": "ACCEPTED",
-      "brightness": 115.69723958333333,
-      "blur": 9995.430682222042,
-      "centerDetail": 0.32031893127452626,
-      "issues": [],
-      "damageType": "possible water staining or dark discoloration",
-      "damageTypeConfidence": 0.58,
-      "damageRoughSize": "large (~75% of frame)",
-      "damageSizeConfidence": 0.45,
-      "damageAreaRatio": 0.7503188775510204,
-      "latencyMs": 14
-    },
-    {
-      "fileName": "D08_rising_damp_wall.jpg",
-      "category": "damage",
-      "qualityStatus": "ACCEPTED",
-      "brightness": 145.32114726027396,
-      "blur": 3228.677574485279,
-      "centerDetail": 0.31522655508718445,
+      "brightness": 152.07057291666666,
+      "blur": 3646.305031106327,
+      "centerDetail": 0.44222920195359394,
       "issues": [],
       "damageType": "visible surface discoloration",
       "damageTypeConfidence": 0.48,
-      "damageRoughSize": "large (~77% of frame)",
+      "damageRoughSize": "medium (~26% of frame)",
       "damageSizeConfidence": 0.45,
-      "damageAreaRatio": 0.772911051212938,
-      "latencyMs": 12
+      "damageAreaRatio": 0.2658375850340136,
+      "latencyMs": 101
     },
     {
-      "fileName": "L01_dark_room.jpg",
-      "category": "low_light",
-      "qualityStatus": "RETAKE",
-      "brightness": 31.189622641509434,
-      "blur": 1909.3138981042464,
-      "centerDetail": 0.43855954723702545,
-      "issues": [
-        "too dark"
-      ],
-      "latencyMs": 16
-    },
-    {
-      "fileName": "L02_darkroom_interior.jpg",
-      "category": "low_light",
-      "qualityStatus": "RETAKE",
-      "brightness": 7.348681640625,
-      "blur": 1225.3144826736443,
-      "centerDetail": 0.259199092734211,
-      "issues": [
-        "too dark"
-      ],
-      "latencyMs": 8
+      "fileName": "D10_stained_ceiling_light.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 132.8153125,
+      "blur": 356.95590412043384,
+      "centerDetail": 0.4089572625827661,
+      "issues": [],
+      "damageType": "possible water staining or dark discoloration",
+      "damageTypeConfidence": 0.58,
+      "damageRoughSize": "large (~40% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.40741921768707484,
+      "latencyMs": 89
     },
     {
       "fileName": "L03_low_light.jpg",
@@ -270,7 +279,7 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 45
+      "latencyMs": 43
     },
     {
       "fileName": "L04_low_light.jpg",
@@ -283,7 +292,7 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 47
+      "latencyMs": 45
     },
     {
       "fileName": "L05_low_light.jpg",
@@ -295,7 +304,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 32
+      "latencyMs": 28
     },
     {
       "fileName": "L06_low_light.jpg",
@@ -308,7 +317,7 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 26
+      "latencyMs": 25
     },
     {
       "fileName": "L07_low_light.jpg",
@@ -321,7 +330,7 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 28
+      "latencyMs": 27
     },
     {
       "fileName": "L08_low_light.jpg",
@@ -333,7 +342,7 @@
       "issues": [
         "too blurry"
       ],
-      "latencyMs": 45
+      "latencyMs": 48
     },
     {
       "fileName": "L09_low_light.jpg",
@@ -346,7 +355,7 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 43
+      "latencyMs": 44
     },
     {
       "fileName": "L10_low_light.jpg",
@@ -359,7 +368,7 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 43
+      "latencyMs": 45
     },
     {
       "fileName": "L11_low_light.jpg",
@@ -372,7 +381,7 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 48
+      "latencyMs": 43
     },
     {
       "fileName": "L12_low_light.jpg",
@@ -385,127 +394,127 @@
         "too dark",
         "too blurry"
       ],
-      "latencyMs": 41
+      "latencyMs": 42
     },
     {
-      "fileName": "N01_motor_nameplate.jpg",
+      "fileName": "N01_godrej_refrigerator_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 104.0871875,
-      "blur": 5679.67758295876,
-      "centerDetail": 0.3823496195491057,
+      "brightness": 85.65932291666667,
+      "blur": 8305.351764317118,
+      "centerDetail": 0.4391148186768625,
       "issues": [],
-      "ocrText": "ELECTROLUX\nSTYP KER 4V1O\nN9 250 1209",
-      "ocrLinesJson": "[{\"text\":\"ELECTROLUX\",\"left\":456,\"top\":571,\"right\":1776,\"bottom\":685},{\"text\":\"STYP KER 4V1O\",\"left\":382,\"top\":665,\"right\":1638,\"bottom\":795},{\"text\":\"N9 250 1209\",\"left\":460,\"top\":768,\"right\":1469,\"bottom\":893}]",
-      "latencyMs": 226
+      "ocrText": "POWER SAVINGS\nMORE STARS\nMORE SAVINGS\nELECTRICITY CONSUMPTION\nBrand\n3\nGUIDE\nType\nLabel Period : 1st Jan 2016 -31st Dec 2018\nUNITS PER YEAR\nAppliance\/Type :Refrigerator\nModel\/Year\n251*\nGross Volume\nStorage Volume\n: Godrej\n:RT EON 241 P 3.4 12017\n:Frost Free\n:241 Liters\n: 220 Liters\nENERGY IS LIFE\nBEeoo10\nPUnder test conditions, when tested in accordance with relevant standards.\nActual electricity consumption will depend on how the appliance being used.",
+      "ocrLinesJson": "[{\"text\":\"POWER SAVINGS\",\"left\":934,\"top\":1159,\"right\":2408,\"bottom\":1357},{\"text\":\"MORE STARS\",\"left\":1376,\"top\":856,\"right\":1961,\"bottom\":947},{\"text\":\"MORE SAVINGS\",\"left\":1327,\"top\":944,\"right\":2015,\"bottom\":1041},{\"text\":\"ELECTRICITY CONSUMPTION\",\"left\":1148,\"top\":2018,\"right\":2253,\"bottom\":2123},{\"text\":\"Brand\",\"left\":1149,\"top\":2538,\"right\":1310,\"bottom\":2589},{\"text\":\"3\",\"left\":1616,\"top\":338,\"right\":1676,\"bottom\":430},{\"text\":\"GUIDE\",\"left\":1407,\"top\":1367,\"right\":1960,\"bottom\":1528},{\"text\":\"Type\",\"left\":1157,\"top\":2697,\"right\":1288,\"bottom\":2754},{\"text\":\"Label Period : 1st Jan 2016 -31st Dec 2018\",\"left\":1177,\"top\":2288,\"right\":2240,\"bottom\":2384},{\"text\":\"UNITS PER YEAR\",\"left\":1351,\"top\":2207,\"right\":2060,\"bottom\":2293},{\"text\":\"Appliance\\\/Type :Refrigerator\",\"left\":1140,\"top\":2419,\"right\":1946,\"bottom\":2522},{\"text\":\"Model\\\/Year\",\"left\":1156,\"top\":2609,\"right\":1451,\"bottom\":2663},{\"text\":\"251*\",\"left\":1563,\"top\":2108,\"right\":1832,\"bottom\":2205},{\"text\":\"Gross Volume\",\"left\":1165,\"top\":2751,\"right\":1539,\"bottom\":2814},{\"text\":\"Storage Volume\",\"left\":1170,\"top\":2820,\"right\":1588,\"bottom\":2890},{\"text\":\": Godrej\",\"left\":1614,\"top\":2513,\"right\":1805,\"bottom\":2569},{\"text\":\":RT EON 241 P 3.4 12017\",\"left\":1607,\"top\":2565,\"right\":2248,\"bottom\":2647},{\"text\":\":Frost Free\",\"left\":1609,\"top\":2662,\"right\":1900,\"bottom\":2713},{\"text\":\":241 Liters\",\"left\":1612,\"top\":2737,\"right\":1883,\"bottom\":2788},{\"text\":\": 220 Liters\",\"left\":1626,\"top\":2804,\"right\":1890,\"bottom\":2865},{\"text\":\"ENERGY IS LIFE\",\"left\":1618,\"top\":2940,\"right\":1866,\"bottom\":3004},{\"text\":\"BEeoo10\",\"left\":1548,\"top\":3182,\"right\":1937,\"bottom\":3276},{\"text\":\"PUnder test conditions, when tested in accordance with relevant standards.\",\"left\":1131,\"top\":3246,\"right\":2338,\"bottom\":3349},{\"text\":\"Actual electricity consumption will depend on how the appliance being used.\",\"left\":1122,\"top\":3283,\"right\":2354,\"bottom\":3390}]",
+      "latencyMs": 443
     },
     {
-      "fileName": "N02_rolls_royce_plate.jpg",
+      "fileName": "N02_hammer_speaker_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 94.5184375,
-      "blur": 5485.968091483509,
-      "centerDetail": 0.2895408230086178,
+      "brightness": 203.5763786764706,
+      "blur": 25148.451336980273,
+      "centerDetail": 0.2663745822165624,
       "issues": [],
-      "ocrText": "ROLLS ROYGE H XIV\nGEAR UNT NO GU29",
-      "ocrLinesJson": "[{\"text\":\"ROLLS ROYGE H XIV\",\"left\":816,\"top\":638,\"right\":1231,\"bottom\":681},{\"text\":\"GEAR UNT NO GU29\",\"left\":786,\"top\":691,\"right\":1224,\"bottom\":733}]",
-      "latencyMs": 83
+      "ocrText": "Product Parameters:\nBluetooth Version: V5.3; Playtime: Upto 32 hrs, Standby time: Upto 100 hrs; Sound Driver:\n52mm; Transmission Range: 10m; Charging Port: Type C; Modes: Bluetooth, USB, TF card,\nFM, Hands Free Calling\nWhat's in the box?\nSpeaker, Charging cable, User Manual, Warranty Card\nBrand Name\nModel Name\nModel Number\nQty\nMonth & Year of\nManufacturing\nColor\n1 Unit\nCountry of origin\nManufactured by\nMarketed & Packed\nby\nFor Custorner\nSupport\nWarranty\nHammer\nDrop\nHBTSO01\nMaximum retail pice per unit\n(Inclusive of all taxes)\nApril 2025\nGreen\nIndia\nSurbhi Satcom Pvt. Ltd., D-23, Sector-11, Noida,\nUttar Pradesh, India-201301\n3499.00\/-\nHammer Lifestyle, sCO 4, Sector-25, Behind Malik,\nPetrol Pump, G.T Road, Panipat-132103 INDIA\nHarnmer Lifestyle, SCO 4, Sector-25, Behind Malik,\nPetrol Pump, G.T Road, Panipat-132103 INDIA\nPH O180-4008081, 9991108081\nErmail: info@hammeronline.in\n6 Months\nFoiow u ohamrierlifestyle..\nTo register for warranty\nvislt - www.hammeronline.in\n@Hammerlifestyle O @Hammer.litestyle\nregistration, Scan this QR code:\nIS616: 2017\/\nIEC 60065: 2014\nFor product warranty\nR-93031534\nwww.bis.gov.in\n• Don't use fast charging adapter to charge your devicƏ.\n• Use ahy 3.7V to 5V basic adapter.\ng llg 0 6 16 8 lg 80 9 3\nDon't charge the product tor more than 2-3 hours.",
+      "ocrLinesJson": "[{\"text\":\"Product Parameters:\",\"left\":162,\"top\":157,\"right\":1064,\"bottom\":214},{\"text\":\"Bluetooth Version: V5.3; Playtime: Upto 32 hrs, Standby time: Upto 100 hrs; Sound Driver:\",\"left\":160,\"top\":241,\"right\":2529,\"bottom\":309},{\"text\":\"52mm; Transmission Range: 10m; Charging Port: Type C; Modes: Bluetooth, USB, TF card,\",\"left\":175,\"top\":306,\"right\":2541,\"bottom\":374},{\"text\":\"FM, Hands Free Calling\",\"left\":170,\"top\":382,\"right\":763,\"bottom\":442},{\"text\":\"What's in the box?\",\"left\":155,\"top\":527,\"right\":802,\"bottom\":574},{\"text\":\"Speaker, Charging cable, User Manual, Warranty Card\",\"left\":168,\"top\":613,\"right\":1332,\"bottom\":659},{\"text\":\"Brand Name\",\"left\":199,\"top\":771,\"right\":433,\"bottom\":800},{\"text\":\"Model Name\",\"left\":198,\"top\":873,\"right\":455,\"bottom\":905},{\"text\":\"Model Number\",\"left\":198,\"top\":978,\"right\":496,\"bottom\":1012},{\"text\":\"Qty\",\"left\":197,\"top\":1083,\"right\":263,\"bottom\":1123},{\"text\":\"Month & Year of\",\"left\":197,\"top\":1158,\"right\":514,\"bottom\":1198},{\"text\":\"Manufacturing\",\"left\":196,\"top\":1205,\"right\":492,\"bottom\":1248},{\"text\":\"Color\",\"left\":194,\"top\":1278,\"right\":300,\"bottom\":1311},{\"text\":\"1 Unit\",\"left\":431,\"top\":1074,\"right\":518,\"bottom\":1116},{\"text\":\"Country of origin\",\"left\":193,\"top\":1365,\"right\":527,\"bottom\":1414},{\"text\":\"Manufactured by\",\"left\":193,\"top\":1495,\"right\":538,\"bottom\":1536},{\"text\":\"Marketed & Packed\",\"left\":196,\"top\":1630,\"right\":585,\"bottom\":1664},{\"text\":\"by\",\"left\":196,\"top\":1679,\"right\":238,\"bottom\":1716},{\"text\":\"For Custorner\",\"left\":193,\"top\":1815,\"right\":461,\"bottom\":1849},{\"text\":\"Support\",\"left\":192,\"top\":1862,\"right\":352,\"bottom\":1902},{\"text\":\"Warranty\",\"left\":193,\"top\":2006,\"right\":378,\"bottom\":2051},{\"text\":\"Hammer\",\"left\":682,\"top\":769,\"right\":857,\"bottom\":799},{\"text\":\"Drop\",\"left\":682,\"top\":873,\"right\":774,\"bottom\":912},{\"text\":\"HBTSO01\",\"left\":679,\"top\":974,\"right\":834,\"bottom\":1010},{\"text\":\"Maximum retail pice per unit\",\"left\":679,\"top\":1055,\"right\":1249,\"bottom\":1098},{\"text\":\"(Inclusive of all taxes)\",\"left\":681,\"top\":1102,\"right\":1095,\"bottom\":1142},{\"text\":\"April 2025\",\"left\":681,\"top\":1180,\"right\":872,\"bottom\":1224},{\"text\":\"Green\",\"left\":678,\"top\":1271,\"right\":796,\"bottom\":1303},{\"text\":\"India\",\"left\":676,\"top\":1365,\"right\":769,\"bottom\":1400},{\"text\":\"Surbhi Satcom Pvt. Ltd., D-23, Sector-11, Noida,\",\"left\":675,\"top\":1475,\"right\":1585,\"bottom\":1514},{\"text\":\"Uttar Pradesh, India-201301\",\"left\":675,\"top\":1523,\"right\":1208,\"bottom\":1561},{\"text\":\"3499.00\\\/-\",\"left\":1406,\"top\":1068,\"right\":1590,\"bottom\":1115},{\"text\":\"Hammer Lifestyle, sCO 4, Sector-25, Behind Malik,\",\"left\":674,\"top\":1626,\"right\":1660,\"bottom\":1669},{\"text\":\"Petrol Pump, G.T Road, Panipat-132103 INDIA\",\"left\":673,\"top\":1671,\"right\":1544,\"bottom\":1715},{\"text\":\"Harnmer Lifestyle, SCO 4, Sector-25, Behind Malik,\",\"left\":672,\"top\":1766,\"right\":1659,\"bottom\":1810},{\"text\":\"Petrol Pump, G.T Road, Panipat-132103 INDIA\",\"left\":687,\"top\":1811,\"right\":1543,\"bottom\":1856},{\"text\":\"PH O180-4008081, 9991108081\",\"left\":671,\"top\":1861,\"right\":1240,\"bottom\":1899},{\"text\":\"Ermail: info@hammeronline.in\",\"left\":672,\"top\":1907,\"right\":1255,\"bottom\":1946},{\"text\":\"6 Months\",\"left\":670,\"top\":2010,\"right\":850,\"bottom\":2044},{\"text\":\"Foiow u ohamrierlifestyle..\",\"left\":159,\"top\":2154,\"right\":770,\"bottom\":2206},{\"text\":\"To register for warranty\",\"left\":983,\"top\":1990,\"right\":1451,\"bottom\":2033},{\"text\":\"vislt - www.hammeronline.in\",\"left\":983,\"top\":2035,\"right\":1555,\"bottom\":2070},{\"text\":\"@Hammerlifestyle O @Hammer.litestyle\",\"left\":896,\"top\":2162,\"right\":1703,\"bottom\":2207},{\"text\":\"registration, Scan this QR code:\",\"left\":1966,\"top\":505,\"right\":2605,\"bottom\":559},{\"text\":\"IS616: 2017\\\/\",\"left\":1874,\"top\":1301,\"right\":2017,\"bottom\":1321},{\"text\":\"IEC 60065: 2014\",\"left\":1857,\"top\":1333,\"right\":2033,\"bottom\":1352},{\"text\":\"For product warranty\",\"left\":2175,\"top\":455,\"right\":2609,\"bottom\":495},{\"text\":\"R-93031534\",\"left\":1878,\"top\":1635,\"right\":2008,\"bottom\":1656},{\"text\":\"www.bis.gov.in\",\"left\":1831,\"top\":1670,\"right\":2053,\"bottom\":1701},{\"text\":\"• Don't use fast charging adapter to charge your devicƏ.\",\"left\":1796,\"top\":1984,\"right\":2591,\"bottom\":2016},{\"text\":\"• Use ahy 3.7V to 5V basic adapter.\",\"left\":1793,\"top\":2034,\"right\":2289,\"bottom\":2066},{\"text\":\"g llg 0 6 16 8 lg 80 9 3\",\"left\":2542,\"top\":1197,\"right\":2600,\"bottom\":1873},{\"text\":\"Don't charge the product tor more than 2-3 hours.\",\"left\":1821,\"top\":2076,\"right\":2517,\"bottom\":2114}]",
+      "latencyMs": 302
     },
     {
-      "fileName": "N03_tohatsu_serial_plate.jpg",
+      "fileName": "N03_massage_gun_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 99.57427083333333,
-      "blur": 7184.293475313443,
-      "centerDetail": 0.3439453506366336,
+      "brightness": 208.34300847457627,
+      "blur": 13928.697865202901,
+      "centerDetail": 0.38247450002865163,
       "issues": [],
-      "ocrText": "Outboard Motor\n3V2(MFS9.8A3)\nRated Power: 7.2 kW-5500 rlmin\n36.5-49 kg\nAE\nMass:\n2015 Serial No.\nTOHATSU CORPORATION\n5-4,Azusawa 3-Chome, Itabashi-Ku, Tokyo, Japan\nMade in Japan",
-      "ocrLinesJson": "[{\"text\":\"Outboard Motor\",\"left\":674,\"top\":154,\"right\":1236,\"bottom\":224},{\"text\":\"3V2(MFS9.8A3)\",\"left\":570,\"top\":262,\"right\":1098,\"bottom\":348},{\"text\":\"Rated Power: 7.2 kW-5500 rlmin\",\"left\":572,\"top\":366,\"right\":1722,\"bottom\":442},{\"text\":\"36.5-49 kg\",\"left\":1099,\"top\":463,\"right\":1448,\"bottom\":556},{\"text\":\"AE\",\"left\":1348,\"top\":578,\"right\":1468,\"bottom\":656},{\"text\":\"Mass:\",\"left\":570,\"top\":473,\"right\":765,\"bottom\":543},{\"text\":\"2015 Serial No.\",\"left\":240,\"top\":577,\"right\":892,\"bottom\":656},{\"text\":\"TOHATSU CORPORATION\",\"left\":434,\"top\":712,\"right\":1584,\"bottom\":776},{\"text\":\"5-4,Azusawa 3-Chome, Itabashi-Ku, Tokyo, Japan\",\"left\":176,\"top\":800,\"right\":1694,\"bottom\":886},{\"text\":\"Made in Japan\",\"left\":705,\"top\":902,\"right\":1196,\"bottom\":992}]",
-      "latencyMs": 105
+      "ocrText": "ProductName: Massage Gun\n1tem NO: MG\\203\nBattery voltage: 5V\nBattery Type: Lithium Battery\nProductinspection: acceptable\nMADE IN CHINA\nN.WJG.W: 0.41KG\/0.58KG\nPackage size: 219*164*64mm\nPacking list: fascia gun body * 1, instrůction manual * 1,\nType C charging cable * 1\nSpeed: 4 Speeds\nPOWERFUL USB CHARGING",
+      "ocrLinesJson": "[{\"text\":\"ProductName: Massage Gun\",\"left\":246,\"top\":132,\"right\":1034,\"bottom\":193},{\"text\":\"1tem NO: MG\\\\203\",\"left\":241,\"top\":226,\"right\":720,\"bottom\":285},{\"text\":\"Battery voltage: 5V\",\"left\":274,\"top\":319,\"right\":757,\"bottom\":383},{\"text\":\"Battery Type: Lithium Battery\",\"left\":257,\"top\":418,\"right\":1023,\"bottom\":479},{\"text\":\"Productinspection: acceptable\",\"left\":261,\"top\":505,\"right\":1072,\"bottom\":573},{\"text\":\"MADE IN CHINA\",\"left\":265,\"top\":741,\"right\":686,\"bottom\":795},{\"text\":\"N.WJG.W: 0.41KG\\\/0.58KG\",\"left\":1291,\"top\":142,\"right\":2000,\"bottom\":187},{\"text\":\"Package size: 219*164*64mm\",\"left\":1293,\"top\":232,\"right\":2081,\"bottom\":291},{\"text\":\"Packing list: fascia gun body * 1, instrůction manual * 1,\",\"left\":1294,\"top\":321,\"right\":2754,\"bottom\":383},{\"text\":\"Type C charging cable * 1\",\"left\":1638,\"top\":416,\"right\":2283,\"bottom\":482},{\"text\":\"Speed: 4 Speeds\",\"left\":1296,\"top\":513,\"right\":1744,\"bottom\":564},{\"text\":\"POWERFUL USB CHARGING\",\"left\":1306,\"top\":828,\"right\":1641,\"bottom\":850}]",
+      "latencyMs": 136
     },
     {
-      "fileName": "N04_resita_data_plate.jpg",
+      "fileName": "N04_realme_power_bank_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 85.93079427083333,
-      "blur": 2617.0361233394738,
-      "centerDetail": 0.23126390900018867,
+      "brightness": 208.57600806451612,
+      "blur": 44874.75196281534,
+      "centerDetail": 0.3462511339803095,
       "issues": [],
-      "ocrText": "RESITR",
-      "ocrLinesJson": "[{\"text\":\"RESITR\",\"left\":396,\"top\":969,\"right\":507,\"bottom\":1000}]",
-      "latencyMs": 83
+      "ocrText": "realme TechLife 45W Cabled Power Bank batzone\nMODEL: RMC2501\nCOLOR: Amber Yellow\nMATERIAL CODE: 631448000019\/631448000022\nMRP:3,499.0o (incl. of all taxes)\nNET QUANTITY:\n1UNIT CONTAINS: POWER BANK 1 UNIT\n1 UNIT\nGENERIC NAME: Power Bank\nDIMENSION(L x Wx H): 11.96 cm x 7.08 cm x 3.08 cm\nInput Port:USB-C\/USB-C cable\nUSER GUIDE\nOutput Port:USB-C\/USB-C cable\/USB-A\nEquivalent Cell Capacity:20000mAh\nLithium Battery Rated Energy:10000mAh\n7.4V DO\/74Wh(Two cells in Series)\nRated Capacity:12000mAh(5V3A)\nRated input: IN1(USB-C)\/IN2 (USB-C cable):\n5V--3A, 9V-3A, 12V--2.5A, 15V 2A,\n20V-:1.5A (30W MAX)\nRated Output:\nOUTI(USB-C)\/OUT2(USB-C cable):\n5V-3A, 9V3A, 11V =4A, 12V-3A,\n15V-3A, 20V-=2.25A (45W MAX)\nOUT3(USB-A):5V-3A, 9V3A,\n12V2.5A (30W MAX)\nLIMITED\nMultiple Ports Output: 5V4A (20W MAX)\nCONSUMER COMPLAINTS:\n1 UNIT\nREALFIT INNOVATION TECHNOLOGIES PRIVATE\nLIMITED\nADDRESS:Desk No - 12, CW-59, First Floor,\nSanjay Gandhi Transport Nagar, New Delhi,\nDelhi 110042\nEMAIL:servicearealfit-tech.com\nTOLL FREE:18002026700 WEBSITE: www.realfit-tech.com\nMANUFACTURED BY: OPTIEMUS ELECTRONICS\n972443\nADDRESS: A-7, SECTOR-65, NOIDA, GAUTAM\nBUDDHA NAGAR, UTTAR PRADESH, 201309\nCOUNTRY OF ORIGIN: INDIA\nMONTH AND YEAR OF MANUFACTURE:\nJULY-2026\n866199\nSN: 260316952501200578\nIS 13252(PART1)\/\nEPR\nIEC 60950-1\n8\nR-93044504\nwww.bis.gov.in\nPAP",
+      "ocrLinesJson": "[{\"text\":\"realme TechLife 45W Cabled Power Bank batzone\",\"left\":47,\"top\":68,\"right\":1248,\"bottom\":124},{\"text\":\"MODEL: RMC2501\",\"left\":47,\"top\":152,\"right\":435,\"bottom\":191},{\"text\":\"COLOR: Amber Yellow\",\"left\":45,\"top\":213,\"right\":541,\"bottom\":257},{\"text\":\"MATERIAL CODE: 631448000019\\\/631448000022\",\"left\":48,\"top\":267,\"right\":1112,\"bottom\":329},{\"text\":\"MRP:3,499.0o (incl. of all taxes)\",\"left\":49,\"top\":340,\"right\":786,\"bottom\":397},{\"text\":\"NET QUANTITY:\",\"left\":49,\"top\":454,\"right\":385,\"bottom\":493},{\"text\":\"1UNIT CONTAINS: POWER BANK 1 UNIT\",\"left\":51,\"top\":508,\"right\":1002,\"bottom\":558},{\"text\":\"1 UNIT\",\"left\":457,\"top\":454,\"right\":640,\"bottom\":488},{\"text\":\"GENERIC NAME: Power Bank\",\"left\":560,\"top\":138,\"right\":1190,\"bottom\":181},{\"text\":\"DIMENSION(L x Wx H): 11.96 cm x 7.08 cm x 3.08 cm\",\"left\":53,\"top\":667,\"right\":1186,\"bottom\":720},{\"text\":\"Input Port:USB-C\\\/USB-C cable\",\"left\":53,\"top\":737,\"right\":714,\"bottom\":788},{\"text\":\"USER GUIDE\",\"left\":472,\"top\":580,\"right\":742,\"bottom\":616},{\"text\":\"Output Port:USB-C\\\/USB-C cable\\\/USB-A\",\"left\":52,\"top\":798,\"right\":917,\"bottom\":847},{\"text\":\"Equivalent Cell Capacity:20000mAh\",\"left\":56,\"top\":865,\"right\":851,\"bottom\":915},{\"text\":\"Lithium Battery Rated Energy:10000mAh\",\"left\":57,\"top\":924,\"right\":941,\"bottom\":977},{\"text\":\"7.4V DO\\\/74Wh(Two cells in Series)\",\"left\":55,\"top\":989,\"right\":751,\"bottom\":1037},{\"text\":\"Rated Capacity:12000mAh(5V3A)\",\"left\":59,\"top\":1049,\"right\":816,\"bottom\":1105},{\"text\":\"Rated input: IN1(USB-C)\\\/IN2 (USB-C cable):\",\"left\":60,\"top\":1106,\"right\":1025,\"bottom\":1168},{\"text\":\"5V--3A, 9V-3A, 12V--2.5A, 15V 2A,\",\"left\":59,\"top\":1176,\"right\":805,\"bottom\":1229},{\"text\":\"20V-:1.5A (30W MAX)\",\"left\":60,\"top\":1243,\"right\":497,\"bottom\":1291},{\"text\":\"Rated Output:\",\"left\":63,\"top\":1315,\"right\":383,\"bottom\":1354},{\"text\":\"OUTI(USB-C)\\\/OUT2(USB-C cable):\",\"left\":62,\"top\":1362,\"right\":829,\"bottom\":1415},{\"text\":\"5V-3A, 9V3A, 11V =4A, 12V-3A,\",\"left\":73,\"top\":1425,\"right\":760,\"bottom\":1479},{\"text\":\"15V-3A, 20V-=2.25A (45W MAX)\",\"left\":73,\"top\":1489,\"right\":717,\"bottom\":1540},{\"text\":\"OUT3(USB-A):5V-3A, 9V3A,\",\"left\":64,\"top\":1552,\"right\":705,\"bottom\":1600},{\"text\":\"12V2.5A (30W MAX)\",\"left\":64,\"top\":1616,\"right\":496,\"bottom\":1663},{\"text\":\"LIMITED\",\"left\":69,\"top\":1874,\"right\":222,\"bottom\":1912},{\"text\":\"Multiple Ports Output: 5V4A (20W MAX)\",\"left\":68,\"top\":1669,\"right\":946,\"bottom\":1731},{\"text\":\"CONSUMER COMPLAINTS:\",\"left\":67,\"top\":1740,\"right\":645,\"bottom\":1788},{\"text\":\"1 UNIT\",\"left\":810,\"top\":576,\"right\":975,\"bottom\":609},{\"text\":\"REALFIT INNOVATION TECHNOLOGIES PRIVATE\",\"left\":68,\"top\":1794,\"right\":1009,\"bottom\":1850},{\"text\":\"LIMITED\",\"left\":72,\"top\":2311,\"right\":225,\"bottom\":2350},{\"text\":\"ADDRESS:Desk No - 12, CW-59, First Floor,\",\"left\":67,\"top\":1920,\"right\":943,\"bottom\":1976},{\"text\":\"Sanjay Gandhi Transport Nagar, New Delhi,\",\"left\":69,\"top\":1982,\"right\":954,\"bottom\":2045},{\"text\":\"Delhi 110042\",\"left\":70,\"top\":2059,\"right\":319,\"bottom\":2099},{\"text\":\"EMAIL:servicearealfit-tech.com\",\"left\":71,\"top\":2111,\"right\":725,\"bottom\":2164},{\"text\":\"TOLL FREE:18002026700 WEBSITE: www.realfit-tech.com\",\"left\":70,\"top\":2162,\"right\":1262,\"bottom\":2225},{\"text\":\"MANUFACTURED BY: OPTIEMUS ELECTRONICS\",\"left\":72,\"top\":2228,\"right\":1045,\"bottom\":2289},{\"text\":\"972443\",\"left\":161,\"top\":2863,\"right\":273,\"bottom\":2891},{\"text\":\"ADDRESS: A-7, SECTOR-65, NOIDA, GAUTAM\",\"left\":69,\"top\":2349,\"right\":1000,\"bottom\":2417},{\"text\":\"BUDDHA NAGAR, UTTAR PRADESH, 201309\",\"left\":73,\"top\":2415,\"right\":935,\"bottom\":2480},{\"text\":\"COUNTRY OF ORIGIN: INDIA\",\"left\":73,\"top\":2488,\"right\":681,\"bottom\":2538},{\"text\":\"MONTH AND YEAR OF MANUFACTURE:\",\"left\":76,\"top\":2544,\"right\":918,\"bottom\":2600},{\"text\":\"JULY-2026\",\"left\":74,\"top\":2614,\"right\":324,\"bottom\":2657},{\"text\":\"866199\",\"left\":380,\"top\":2859,\"right\":480,\"bottom\":2886},{\"text\":\"SN: 260316952501200578\",\"left\":81,\"top\":3001,\"right\":473,\"bottom\":3036},{\"text\":\"IS 13252(PART1)\\\/\",\"left\":670,\"top\":2749,\"right\":947,\"bottom\":2782},{\"text\":\"EPR\",\"left\":989,\"top\":1474,\"right\":1058,\"bottom\":1506},{\"text\":\"IEC 60950-1\",\"left\":709,\"top\":2795,\"right\":891,\"bottom\":2828},{\"text\":\"8\",\"left\":783,\"top\":2840,\"right\":830,\"bottom\":2936},{\"text\":\"R-93044504\",\"left\":718,\"top\":2944,\"right\":905,\"bottom\":2977},{\"text\":\"www.bis.gov.in\",\"left\":696,\"top\":2991,\"right\":924,\"bottom\":3025},{\"text\":\"PAP\",\"left\":1080,\"top\":2730,\"right\":1146,\"bottom\":2756}]",
+      "latencyMs": 245
     },
     {
-      "fileName": "N05_malmbergs_motor_plate.jpg",
+      "fileName": "N05_hp_laptop_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 112.74055232558139,
-      "blur": 16033.00504706369,
-      "centerDetail": 0.32367109713235503,
+      "brightness": 127.90671875,
+      "blur": 15053.250457375081,
+      "centerDetail": 0.4566206833587521,
       "issues": [],
-      "ocrText": "MALMBERGS\nTHREE- PHASE INDUCTION MOTOR\nFRAME MS 711-2\nkW 0.37 HP 0.5\nRPM 2730\nV 230400\nHz 50\n|INS.CLF\nA 1.67\/0.97\nIP 55\nCONN. A\/Y\nNO. 1212073091",
-      "ocrLinesJson": "[{\"text\":\"MALMBERGS\",\"left\":78,\"top\":116,\"right\":952,\"bottom\":212},{\"text\":\"THREE- PHASE INDUCTION MOTOR\",\"left\":177,\"top\":260,\"right\":1082,\"bottom\":317},{\"text\":\"FRAME MS 711-2\",\"left\":175,\"top\":334,\"right\":553,\"bottom\":381},{\"text\":\"kW 0.37 HP 0.5\",\"left\":192,\"top\":408,\"right\":672,\"bottom\":450},{\"text\":\"RPM 2730\",\"left\":78,\"top\":476,\"right\":358,\"bottom\":520},{\"text\":\"V 230400\",\"left\":80,\"top\":547,\"right\":359,\"bottom\":590},{\"text\":\"Hz 50\",\"left\":484,\"top\":477,\"right\":678,\"bottom\":520},{\"text\":\"|INS.CLF\",\"left\":738,\"top\":332,\"right\":1017,\"bottom\":388},{\"text\":\"A 1.67\\\/0.97\",\"left\":484,\"top\":546,\"right\":748,\"bottom\":594},{\"text\":\"IP 55\",\"left\":798,\"top\":408,\"right\":919,\"bottom\":452},{\"text\":\"CONN. A\\\/Y\",\"left\":817,\"top\":475,\"right\":1077,\"bottom\":528},{\"text\":\"NO. 1212073091\",\"left\":802,\"top\":546,\"right\":1150,\"bottom\":594}]",
-      "latencyMs": 95
+      "ocrText": "HP Laptop\n145-fqioaGAO\nProdiD 5OM59PA#ACJ\nINPUT: 19,5Vdc3,33A\nWarranty ylyOy Made in China www.hp.com\nSN# 5CD22507S1 RMN TPN-Q242\nContains Realtek Radio Model: RTL8821CE\nIS 13252 (Pat 1)EC 60950-1\nR41074926\nwww.biS.gov.in",
+      "ocrLinesJson": "[{\"text\":\"HP Laptop\",\"left\":1121,\"top\":1619,\"right\":1279,\"bottom\":1648},{\"text\":\"145-fqioaGAO\",\"left\":1319,\"top\":1614,\"right\":1469,\"bottom\":1650},{\"text\":\"ProdiD 5OM59PA#ACJ\",\"left\":1121,\"top\":1657,\"right\":1466,\"bottom\":1699},{\"text\":\"INPUT: 19,5Vdc3,33A\",\"left\":1124,\"top\":1703,\"right\":1504,\"bottom\":1747},{\"text\":\"Warranty ylyOy Made in China www.hp.com\",\"left\":1531,\"top\":1597,\"right\":2215,\"bottom\":1646},{\"text\":\"SN# 5CD22507S1 RMN TPN-Q242\",\"left\":1562,\"top\":1642,\"right\":2158,\"bottom\":1695},{\"text\":\"Contains Realtek Radio Model: RTL8821CE\",\"left\":1560,\"top\":1689,\"right\":2193,\"bottom\":1734},{\"text\":\"IS 13252 (Pat 1)EC 60950-1\",\"left\":2391,\"top\":1531,\"right\":3041,\"bottom\":1598},{\"text\":\"R41074926\",\"left\":2572,\"top\":1663,\"right\":2858,\"bottom\":1716},{\"text\":\"www.biS.gov.in\",\"left\":2556,\"top\":1712,\"right\":2875,\"bottom\":1761}]",
+      "latencyMs": 286
     },
     {
-      "fileName": "N06_canon_adapter_plate.jpg",
+      "fileName": "N06_lloyd_ac_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 112.25888157894737,
-      "blur": 4791.308920939903,
-      "centerDetail": 0.33851876089540595,
+      "brightness": 163.45880208333332,
+      "blur": 26523.139042194332,
+      "centerDetail": 0.3693984689592526,
       "issues": [],
-      "ocrText": "Canon\nAC ADAPTER\nINPUT: 220-240V 50\/60Hz 0.3A\nOUTPUT: 12V\nA\nTUW\nheifnd\nProduet y\nMARK\nBAUART\nGEPRUFT\nSAFETY\nCANON INC.\nTYPE\nAPPROVED\n06 1 1 47-11\nK30278\nAA46\n1.5A\nFOR USE WITH CANON SCANNER ONLY.\nPOUR SCANNER CANON SEULEMENT.\nQU1-8154\nMADE IN CHINA",
-      "ocrLinesJson": "[{\"text\":\"Canon\",\"left\":248,\"top\":311,\"right\":512,\"bottom\":371},{\"text\":\"AC ADAPTER\",\"left\":247,\"top\":390,\"right\":517,\"bottom\":425},{\"text\":\"INPUT: 220-240V 50\\\/60Hz 0.3A\",\"left\":248,\"top\":456,\"right\":1011,\"bottom\":490},{\"text\":\"OUTPUT: 12V\",\"left\":263,\"top\":497,\"right\":540,\"bottom\":539},{\"text\":\"A\",\"left\":509,\"top\":614,\"right\":566,\"bottom\":672},{\"text\":\"TUW\",\"left\":528,\"top\":680,\"right\":556,\"bottom\":693},{\"text\":\"heifnd\",\"left\":498,\"top\":695,\"right\":578,\"bottom\":710},{\"text\":\"Produet y\",\"left\":491,\"top\":709,\"right\":594,\"bottom\":725},{\"text\":\"MARK\",\"left\":419,\"top\":859,\"right\":552,\"bottom\":886},{\"text\":\"BAUART\",\"left\":621,\"top\":624,\"right\":689,\"bottom\":638},{\"text\":\"GEPRUFT\",\"left\":618,\"top\":638,\"right\":697,\"bottom\":660},{\"text\":\"SAFETY\",\"left\":416,\"top\":788,\"right\":692,\"bottom\":844},{\"text\":\"CANON INC.\",\"left\":246,\"top\":1418,\"right\":476,\"bottom\":1451},{\"text\":\"TYPE\",\"left\":620,\"top\":680,\"right\":660,\"bottom\":694},{\"text\":\"APPROVED\",\"left\":619,\"top\":696,\"right\":712,\"bottom\":713},{\"text\":\"06 1 1 47-11\",\"left\":282,\"top\":911,\"right\":699,\"bottom\":955},{\"text\":\"K30278\",\"left\":823,\"top\":324,\"right\":1011,\"bottom\":371},{\"text\":\"AA46\",\"left\":788,\"top\":911,\"right\":894,\"bottom\":942},{\"text\":\"1.5A\",\"left\":929,\"top\":501,\"right\":1011,\"bottom\":535},{\"text\":\"FOR USE WITH CANON SCANNER ONLY.\",\"left\":244,\"top\":1105,\"right\":998,\"bottom\":1149},{\"text\":\"POUR SCANNER CANON SEULEMENT.\",\"left\":245,\"top\":1147,\"right\":984,\"bottom\":1190},{\"text\":\"QU1-8154\",\"left\":811,\"top\":1337,\"right\":993,\"bottom\":1369},{\"text\":\"MADE IN CHINA\",\"left\":680,\"top\":1429,\"right\":993,\"bottom\":1463}]",
-      "latencyMs": 145
+      "ocrText": "POWER SAVINGS\nENERGY EFFICIENCY\nGUIDE\nLabel Period : 1st July 2022- 31st Dec 2024\nBrand\nAppliance\/Type\nModel\/Year\nISEER3.85*\nHeat Pump\n: RAC\/SPLIT\nCompressor Type\n:LLOYD\nCooling Capacity (100%): 4250 (W)\nCooling Capacity (50%) :2125 (W)\n:GLS1513FWSEVI2024\nElectricity Consumption: 854.42 Units Per Year\n: Variable Speed\n:No\nENEREY IS LE\nBEE\nBEE\/ABR02044\/11\n\"Under lest conditons, when lested in accordance with ISO 16358 & based on 1600 operating hours per annum.\nActual electiaty consumption will depend on how the appliance being used",
+      "ocrLinesJson": "[{\"text\":\"POWER SAVINGS\",\"left\":36,\"top\":12,\"right\":954,\"bottom\":90},{\"text\":\"ENERGY EFFICIENCY\",\"left\":125,\"top\":522,\"right\":867,\"bottom\":565},{\"text\":\"GUIDE\",\"left\":316,\"top\":114,\"right\":668,\"bottom\":196},{\"text\":\"Label Period : 1st July 2022- 31st Dec 2024\",\"left\":123,\"top\":656,\"right\":868,\"bottom\":693},{\"text\":\"Brand\",\"left\":82,\"top\":796,\"right\":182,\"bottom\":822},{\"text\":\"Appliance\\\/Type\",\"left\":83,\"top\":741,\"right\":347,\"bottom\":775},{\"text\":\"Model\\\/Year\",\"left\":83,\"top\":846,\"right\":277,\"bottom\":872},{\"text\":\"ISEER3.85*\",\"left\":284,\"top\":585,\"right\":694,\"bottom\":637},{\"text\":\"Heat Pump\",\"left\":85,\"top\":1088,\"right\":268,\"bottom\":1124},{\"text\":\": RAC\\\/SPLIT\",\"left\":525,\"top\":739,\"right\":737,\"bottom\":773},{\"text\":\"Compressor Type\",\"left\":84,\"top\":1039,\"right\":380,\"bottom\":1075},{\"text\":\":LLOYD\",\"left\":515,\"top\":793,\"right\":660,\"bottom\":820},{\"text\":\"Cooling Capacity (100%): 4250 (W)\",\"left\":84,\"top\":891,\"right\":683,\"bottom\":929},{\"text\":\"Cooling Capacity (50%) :2125 (W)\",\"left\":84,\"top\":942,\"right\":682,\"bottom\":978},{\"text\":\":GLS1513FWSEVI2024\",\"left\":515,\"top\":845,\"right\":901,\"bottom\":872},{\"text\":\"Electricity Consumption: 854.42 Units Per Year\",\"left\":84,\"top\":992,\"right\":883,\"bottom\":1025},{\"text\":\": Variable Speed\",\"left\":521,\"top\":1038,\"right\":794,\"bottom\":1078},{\"text\":\":No\",\"left\":516,\"top\":1096,\"right\":578,\"bottom\":1122},{\"text\":\"ENEREY IS LE\",\"left\":415,\"top\":1150,\"right\":585,\"bottom\":1180},{\"text\":\"BEE\",\"left\":446,\"top\":1226,\"right\":560,\"bottom\":1252},{\"text\":\"BEE\\\/ABR02044\\\/11\",\"left\":408,\"top\":1346,\"right\":582,\"bottom\":1367},{\"text\":\"\\\"Under lest conditons, when lested in accordance with ISO 16358 & based on 1600 operating hours per annum.\",\"left\":8,\"top\":1374,\"right\":991,\"bottom\":1402},{\"text\":\"Actual electiaty consumption will depend on how the appliance being used\",\"left\":166,\"top\":1403,\"right\":830,\"bottom\":1429}]",
+      "latencyMs": 133
     },
     {
-      "fileName": "N07_pby5_data_plate.jpg",
+      "fileName": "N07_sinocare_glucose_meter_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 141.40979872881357,
-      "blur": 19558.443237167587,
-      "centerDetail": 0.4438768569894398,
+      "brightness": 108.5654920212766,
+      "blur": 46337.84177018309,
+      "centerDetail": 0.36545240797794715,
       "issues": [],
-      "ocrText": "MODEL PBY-5\nSERIAL NO.\nMFG.\nNAVY\nDATE O 17 4O\nCONSOLIDATED\nAIRCRAFT CORP.\nO SAN DIEGO, CALIF. O",
-      "ocrLinesJson": "[{\"text\":\"MODEL PBY-5\",\"left\":296,\"top\":277,\"right\":478,\"bottom\":294},{\"text\":\"SERIAL NO.\",\"left\":314,\"top\":312,\"right\":462,\"bottom\":329},{\"text\":\"MFG.\",\"left\":268,\"top\":343,\"right\":335,\"bottom\":361},{\"text\":\"NAVY\",\"left\":267,\"top\":384,\"right\":339,\"bottom\":400},{\"text\":\"DATE O 17 4O\",\"left\":263,\"top\":419,\"right\":495,\"bottom\":447},{\"text\":\"CONSOLIDATED\",\"left\":272,\"top\":466,\"right\":501,\"bottom\":487},{\"text\":\"AIRCRAFT CORP.\",\"left\":265,\"top\":493,\"right\":508,\"bottom\":514},{\"text\":\"O SAN DIEGO, CALIF. O\",\"left\":253,\"top\":525,\"right\":518,\"bottom\":545}]",
-      "latencyMs": 96
+      "ocrText": "Blood Glucose Meter\nSafe AQ max lII\nPower: 3V DC, 20mA\n(1.5V x2 AAA Alkaline batteries)\nStore at-20C-55C,<95%RH.\nEc REP Shanghai International Holding\nCorp. GmbH (Europe)\nAdd: Eiffestraße 80, 20537\nHamburg, Germany\nE-mail: shholding@hotmail.com\nChangsha Sinocare Inc.\nTel: 86-731-89935929\nNo.265 Guyuan Road, Hi-Tech\nZone, Changsha, Hunan Province,\n410205, People's Republic of\nChina\nEmail: intl_mkt@sinocare.com\nWebsite: www.sinocareintl.com\no123\nP\/N:36400627-A.1\nSN\nIVD\n6DPCGRO1 01178\nFor Self-testing\nUDI",
+      "ocrLinesJson": "[{\"text\":\"Blood Glucose Meter\",\"left\":51,\"top\":2,\"right\":1190,\"bottom\":87},{\"text\":\"Safe AQ max lII\",\"left\":344,\"top\":105,\"right\":923,\"bottom\":175},{\"text\":\"Power: 3V DC, 20mA\",\"left\":216,\"top\":209,\"right\":754,\"bottom\":264},{\"text\":\"(1.5V x2 AAA Alkaline batteries)\",\"left\":214,\"top\":256,\"right\":999,\"bottom\":317},{\"text\":\"Store at-20C-55C,<95%RH.\",\"left\":212,\"top\":315,\"right\":990,\"bottom\":377},{\"text\":\"Ec REP Shanghai International Holding\",\"left\":73,\"top\":368,\"right\":983,\"bottom\":438},{\"text\":\"Corp. GmbH (Europe)\",\"left\":210,\"top\":424,\"right\":755,\"bottom\":487},{\"text\":\"Add: Eiffestraße 80, 20537\",\"left\":208,\"top\":481,\"right\":878,\"bottom\":544},{\"text\":\"Hamburg, Germany\",\"left\":209,\"top\":539,\"right\":707,\"bottom\":597},{\"text\":\"E-mail: shholding@hotmail.com\",\"left\":209,\"top\":583,\"right\":1010,\"bottom\":653},{\"text\":\"Changsha Sinocare Inc.\",\"left\":203,\"top\":634,\"right\":1058,\"bottom\":737},{\"text\":\"Tel: 86-731-89935929\",\"left\":222,\"top\":930,\"right\":782,\"bottom\":1005},{\"text\":\"No.265 Guyuan Road, Hi-Tech\",\"left\":205,\"top\":723,\"right\":984,\"bottom\":797},{\"text\":\"Zone, Changsha, Hunan Province,\",\"left\":203,\"top\":772,\"right\":1058,\"bottom\":852},{\"text\":\"410205, People's Republic of\",\"left\":201,\"top\":823,\"right\":923,\"bottom\":905},{\"text\":\"China\",\"left\":203,\"top\":909,\"right\":349,\"bottom\":952},{\"text\":\"Email: intl_mkt@sinocare.com\",\"left\":201,\"top\":980,\"right\":958,\"bottom\":1060},{\"text\":\"Website: www.sinocareintl.com\",\"left\":201,\"top\":1027,\"right\":982,\"bottom\":1107},{\"text\":\"o123\",\"left\":436,\"top\":1279,\"right\":649,\"bottom\":1344},{\"text\":\"P\\\/N:36400627-A.1\",\"left\":78,\"top\":1387,\"right\":477,\"bottom\":1452},{\"text\":\"SN\",\"left\":256,\"top\":1526,\"right\":361,\"bottom\":1620},{\"text\":\"IVD\",\"left\":981,\"top\":457,\"right\":1088,\"bottom\":515},{\"text\":\"6DPCGRO1 01178\",\"left\":416,\"top\":1486,\"right\":844,\"bottom\":1614},{\"text\":\"For Self-testing\",\"left\":906,\"top\":527,\"right\":1167,\"bottom\":567},{\"text\":\"UDI\",\"left\":515,\"top\":1968,\"right\":655,\"bottom\":2051}]",
+      "latencyMs": 181
     },
     {
-      "fileName": "N08_prelude_a550_plate.jpg",
+      "fileName": "N08_bp_monitor_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 137.34364583333334,
-      "blur": 6103.10876458423,
-      "centerDetail": 0.3412080338682682,
+      "brightness": 207.44812992125983,
+      "blur": 3914.544632793463,
+      "centerDetail": 0.5351011451081512,
       "issues": [],
-      "ocrText": "921100305\nOUT\nPRELUDE\nModell A550\n230V~50Hz\nMADEIN REP. OF KOREA",
-      "ocrLinesJson": "[{\"text\":\"921100305\",\"left\":65,\"top\":183,\"right\":293,\"bottom\":220},{\"text\":\"OUT\",\"left\":305,\"top\":714,\"right\":387,\"bottom\":752},{\"text\":\"PRELUDE\",\"left\":746,\"top\":386,\"right\":1096,\"bottom\":436},{\"text\":\"Modell A550\",\"left\":795,\"top\":453,\"right\":1003,\"bottom\":495},{\"text\":\"230V~50Hz\",\"left\":771,\"top\":513,\"right\":1057,\"bottom\":554},{\"text\":\"MADEIN REP. OF KOREA\",\"left\":769,\"top\":650,\"right\":1033,\"bottom\":671}]",
-      "latencyMs": 86
+      "ocrText": "BP NONITOR T1AG LSP-05\nef YEAR & ONTH GF BAPO: 2026-0\nL-SGRIDI2023\/000103\nÁxi.SVAAA #atiery US TYPE C 4.5 -G.SV \/ 1A Dc\narksted By: TATA 1MG Hoaitheare Soluélons P Ltd.\nB-23, 2nd Flbor, G.T. Karnal Road, lndustrial Arod.\nNee Balti -19033, lndia.\nSFG BY: MDTECH LIFE PVT. LTD.\nGAt Pt no 05, Bdarai industriat Park, S.No.318s\ntBorai, Vaisaa, Gtujarat -90188, India.\nREP ER SERVICE TO QUALIPIED SERVICE PERSONNEL\nCARO15S6-G6-",
+      "ocrLinesJson": "[{\"text\":\"BP NONITOR T1AG LSP-05\",\"left\":335,\"top\":451,\"right\":1749,\"bottom\":591},{\"text\":\"ef YEAR & ONTH GF BAPO: 2026-0\",\"left\":267,\"top\":659,\"right\":1709,\"bottom\":753},{\"text\":\"L-SGRIDI2023\\\/000103\",\"left\":253,\"top\":745,\"right\":1259,\"bottom\":837},{\"text\":\"Áxi.SVAAA #atiery US TYPE C 4.5 -G.SV \\\/ 1A Dc\",\"left\":286,\"top\":831,\"right\":2121,\"bottom\":931},{\"text\":\"arksted By: TATA 1MG Hoaitheare Soluélons P Ltd.\",\"left\":250,\"top\":930,\"right\":2405,\"bottom\":1037},{\"text\":\"B-23, 2nd Flbor, G.T. Karnal Road, lndustrial Arod.\",\"left\":300,\"top\":1023,\"right\":2207,\"bottom\":1128},{\"text\":\"Nee Balti -19033, lndia.\",\"left\":244,\"top\":1114,\"right\":1263,\"bottom\":1207},{\"text\":\"SFG BY: MDTECH LIFE PVT. LTD.\",\"left\":244,\"top\":1213,\"right\":1645,\"bottom\":1312},{\"text\":\"GAt Pt no 05, Bdarai industriat Park, S.No.318s\",\"left\":494,\"top\":1310,\"right\":2199,\"bottom\":1398},{\"text\":\"tBorai, Vaisaa, Gtujarat -90188, India.\",\"left\":359,\"top\":1386,\"right\":1659,\"bottom\":1473},{\"text\":\"REP ER SERVICE TO QUALIPIED SERVICE PERSONNEL\",\"left\":285,\"top\":1488,\"right\":2161,\"bottom\":1584},{\"text\":\"CARO15S6-G6-\",\"left\":2445,\"top\":1099,\"right\":2522,\"bottom\":1543}]",
+      "latencyMs": 192
     },
     {
-      "fileName": "N09_alsthom_turbine_plate.jpg",
+      "fileName": "N09_bajaj_cooler_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 96.6440625,
-      "blur": 11236.70855686886,
-      "centerDetail": 0.3562309316499261,
+      "brightness": 122.0892361111111,
+      "blur": 13961.102209679897,
+      "centerDetail": 0.3167477623595843,
       "issues": [],
-      "ocrText": "TURCO\nVERDICHTER\nGRUNDLAST\nSPITZENLAST\n91-303 535\nALSTHOM\nUSINES\nT 669\n17\nGAS TURBINE\nERDGAS\nBRENNSTOFFOEL\nDE\nERDGAS\nTYP\nGARANTIEWERTE BEI ISO BEDINGUNGEN\nBRENNSTOFFOEL\nSTUFFEN- TURBINEN\nPG 6541\n38340\nBELFORT\n37 500\nABGASTEMPERATUR\n41 390\n40590\nKW\nKW\nKW\nKW\nABGASTEMPERATUR\nHERGESTELLT AM\n541\n575\n5135\n3 STUFFEN\nOC\nU\/MIN\nMAI 1990",
-      "ocrLinesJson": "[{\"text\":\"TURCO\",\"left\":158,\"top\":257,\"right\":229,\"bottom\":274},{\"text\":\"VERDICHTER\",\"left\":129,\"top\":299,\"right\":257,\"bottom\":320},{\"text\":\"GRUNDLAST\",\"left\":129,\"top\":366,\"right\":252,\"bottom\":390},{\"text\":\"SPITZENLAST\",\"left\":127,\"top\":535,\"right\":270,\"bottom\":553},{\"text\":\"91-303 535\",\"left\":153,\"top\":728,\"right\":225,\"bottom\":741},{\"text\":\"ALSTHOM\",\"left\":347,\"top\":52,\"right\":712,\"bottom\":105},{\"text\":\"USINES\",\"left\":289,\"top\":131,\"right\":437,\"bottom\":175},{\"text\":\"T 669\",\"left\":297,\"top\":253,\"right\":348,\"bottom\":269},{\"text\":\"17\",\"left\":311,\"top\":298,\"right\":328,\"bottom\":313},{\"text\":\"GAS TURBINE\",\"left\":404,\"top\":184,\"right\":657,\"bottom\":224},{\"text\":\"ERDGAS\",\"left\":344,\"top\":408,\"right\":432,\"bottom\":425},{\"text\":\"BRENNSTOFFOEL\",\"left\":247,\"top\":443,\"right\":431,\"bottom\":465},{\"text\":\"DE\",\"left\":494,\"top\":139,\"right\":533,\"bottom\":166},{\"text\":\"ERDGAS\",\"left\":343,\"top\":569,\"right\":434,\"bottom\":585},{\"text\":\"TYP\",\"left\":452,\"top\":249,\"right\":495,\"bottom\":265},{\"text\":\"GARANTIEWERTE BEI ISO BEDINGUNGEN\",\"left\":301,\"top\":321,\"right\":751,\"bottom\":348},{\"text\":\"BRENNSTOFFOEL\",\"left\":250,\"top\":610,\"right\":437,\"bottom\":627},{\"text\":\"STUFFEN- TURBINEN\",\"left\":436,\"top\":290,\"right\":663,\"bottom\":311},{\"text\":\"PG 6541\",\"left\":553,\"top\":246,\"right\":634,\"bottom\":263},{\"text\":\"38340\",\"left\":490,\"top\":405,\"right\":551,\"bottom\":422},{\"text\":\"BELFORT\",\"left\":587,\"top\":122,\"right\":772,\"bottom\":164},{\"text\":\"37 500\",\"left\":491,\"top\":446,\"right\":553,\"bottom\":463},{\"text\":\"ABGASTEMPERATUR\",\"left\":364,\"top\":492,\"right\":588,\"bottom\":514},{\"text\":\"41 390\",\"left\":493,\"top\":567,\"right\":554,\"bottom\":584},{\"text\":\"40590\",\"left\":493,\"top\":609,\"right\":555,\"bottom\":626},{\"text\":\"KW\",\"left\":613,\"top\":405,\"right\":644,\"bottom\":421},{\"text\":\"KW\",\"left\":614,\"top\":444,\"right\":648,\"bottom\":460},{\"text\":\"KW\",\"left\":614,\"top\":567,\"right\":649,\"bottom\":583},{\"text\":\"KW\",\"left\":615,\"top\":610,\"right\":649,\"bottom\":626},{\"text\":\"ABGASTEMPERATUR\",\"left\":383,\"top\":650,\"right\":615,\"bottom\":668},{\"text\":\"HERGESTELLT AM\",\"left\":411,\"top\":696,\"right\":621,\"bottom\":713},{\"text\":\"541\",\"left\":678,\"top\":490,\"right\":710,\"bottom\":507},{\"text\":\"575\",\"left\":678,\"top\":646,\"right\":711,\"bottom\":664},{\"text\":\"5135\",\"left\":790,\"top\":242,\"right\":838,\"bottom\":258},{\"text\":\"3 STUFFEN\",\"left\":757,\"top\":287,\"right\":908,\"bottom\":306},{\"text\":\"OC\",\"left\":763,\"top\":647,\"right\":793,\"bottom\":664},{\"text\":\"U\\\/MIN\",\"left\":878,\"top\":241,\"right\":943,\"bottom\":258},{\"text\":\"MAI 1990\",\"left\":719,\"top\":690,\"right\":803,\"bottom\":714}]",
-      "latencyMs": 125
+      "ocrText": "DBAJAJ\nMODEL :BAJAJ TMH50 (480118)\nRATING :160W, 230- 50Hz\nSR. NO. : N118 0424 29208\nMarketed by: Bajaj Electricals Limited\n45-47, Veer Nariman Road,\nMumbai 400001, Maharashtra\nMADE IN INDIA\nWARNING\nTO PREVENT ELECTRIC SHOCK\nDISCONNECT MAINS CORD FROM\n|SOCKET BEFORE OPENING COOLER\nP-29208\nAFD084236",
+      "ocrLinesJson": "[{\"text\":\"DBAJAJ\",\"left\":107,\"top\":33,\"right\":712,\"bottom\":180},{\"text\":\"MODEL :BAJAJ TMH50 (480118)\",\"left\":104,\"top\":376,\"right\":1182,\"bottom\":485},{\"text\":\"RATING :160W, 230- 50Hz\",\"left\":104,\"top\":492,\"right\":1029,\"bottom\":581},{\"text\":\"SR. NO. : N118 0424 29208\",\"left\":102,\"top\":619,\"right\":1124,\"bottom\":736},{\"text\":\"Marketed by: Bajaj Electricals Limited\",\"left\":101,\"top\":824,\"right\":965,\"bottom\":884},{\"text\":\"45-47, Veer Nariman Road,\",\"left\":101,\"top\":923,\"right\":738,\"bottom\":983},{\"text\":\"Mumbai 400001, Maharashtra\",\"left\":100,\"top\":988,\"right\":795,\"bottom\":1057},{\"text\":\"MADE IN INDIA\",\"left\":100,\"top\":1070,\"right\":451,\"bottom\":1125},{\"text\":\"WARNING\",\"left\":348,\"top\":1311,\"right\":931,\"bottom\":1419},{\"text\":\"TO PREVENT ELECTRIC SHOCK\",\"left\":116,\"top\":1481,\"right\":1166,\"bottom\":1560},{\"text\":\"DISCONNECT MAINS CORD FROM\",\"left\":120,\"top\":1581,\"right\":1162,\"bottom\":1662},{\"text\":\"|SOCKET BEFORE OPENING COOLER\",\"left\":91,\"top\":1677,\"right\":1161,\"bottom\":1768},{\"text\":\"P-29208\",\"left\":266,\"top\":2458,\"right\":424,\"bottom\":2496},{\"text\":\"AFD084236\",\"left\":260,\"top\":2499,\"right\":482,\"bottom\":2541}]",
+      "latencyMs": 122
     },
     {
-      "fileName": "N10_spillingwerk_plate.jpg",
+      "fileName": "N10_vivo_charger_label.jpg",
       "category": "nameplate",
       "qualityStatus": "ACCEPTED",
-      "brightness": 78.0782429245283,
-      "blur": 18632.810784793415,
-      "centerDetail": 0.3491972457972771,
+      "brightness": 153.64600290697675,
+      "blur": 9620.570182400525,
+      "centerDetail": 0.32624117407859227,
       "issues": [],
-      "ocrText": "SPILLINGMOTOR\nype\nBAUKASIEN MOTOR\n1CV7 Fab. No 1964\n40 PSe\nCyl. Ø 145 mm\nSPILLINGWERK\nHAMBURG\nP1 12 atü\n1500 1\/min\nHub 70 mm\nP2 0,2 atü",
-      "ocrLinesJson": "[{\"text\":\"SPILLINGMOTOR\",\"left\":278,\"top\":115,\"right\":583,\"bottom\":161},{\"text\":\"ype\",\"left\":241,\"top\":407,\"right\":290,\"bottom\":461},{\"text\":\"BAUKASIEN MOTOR\",\"left\":291,\"top\":303,\"right\":585,\"bottom\":341},{\"text\":\"1CV7 Fab. No 1964\",\"left\":421,\"top\":405,\"right\":999,\"bottom\":457},{\"text\":\"40 PSe\",\"left\":341,\"top\":505,\"right\":506,\"bottom\":544},{\"text\":\"Cyl. Ø 145 mm\",\"left\":267,\"top\":598,\"right\":591,\"bottom\":645},{\"text\":\"SPILLINGWERK\",\"left\":640,\"top\":154,\"right\":1070,\"bottom\":228},{\"text\":\"HAMBURG\",\"left\":723,\"top\":250,\"right\":986,\"bottom\":324},{\"text\":\"P1 12 atü\",\"left\":263,\"top\":693,\"right\":439,\"bottom\":738},{\"text\":\"1500 1\\\/min\",\"left\":756,\"top\":502,\"right\":1012,\"bottom\":553},{\"text\":\"Hub 70 mm\",\"left\":730,\"top\":601,\"right\":1022,\"bottom\":648},{\"text\":\"P2 0,2 atü\",\"left\":864,\"top\":700,\"right\":1076,\"bottom\":748}]",
-      "latencyMs": 76
+      "ocrText": "vivO\nFlashCharge\nADAPTOR MODEL: V9082HOA0-IN\nS\/N: 315B25308403DAA2\nMade in India\nby Salcomp\nINPUT:100-12OV-50\/6OHZ, 2.5A\nOUTPUT:5V-3A OR6-11V:4A Max\nINPUT:200-24OV- 50\/6OHZ, 2.5A\nOUTPUT:5V:3A OR 6-11V8.2A Max\nIS 13252 (Part 1 )\/\nIEC 60950-1\n000507\nwww.bis.gov, in",
+      "ocrLinesJson": "[{\"text\":\"vivO\",\"left\":500,\"top\":103,\"right\":820,\"bottom\":255},{\"text\":\"FlashCharge\",\"left\":391,\"top\":250,\"right\":856,\"bottom\":381},{\"text\":\"ADAPTOR MODEL: V9082HOA0-IN\",\"left\":83,\"top\":381,\"right\":1145,\"bottom\":463},{\"text\":\"S\\\/N: 315B25308403DAA2\",\"left\":82,\"top\":458,\"right\":897,\"bottom\":539},{\"text\":\"Made in India\",\"left\":81,\"top\":540,\"right\":427,\"bottom\":593},{\"text\":\"by Salcomp\",\"left\":80,\"top\":614,\"right\":374,\"bottom\":676},{\"text\":\"INPUT:100-12OV-50\\\/6OHZ, 2.5A\",\"left\":80,\"top\":878,\"right\":972,\"bottom\":960},{\"text\":\"OUTPUT:5V-3A OR6-11V:4A Max\",\"left\":108,\"top\":953,\"right\":1092,\"bottom\":1038},{\"text\":\"INPUT:200-24OV- 50\\\/6OHZ, 2.5A\",\"left\":80,\"top\":1025,\"right\":971,\"bottom\":1110},{\"text\":\"OUTPUT:5V:3A OR 6-11V8.2A Max\",\"left\":114,\"top\":1105,\"right\":1129,\"bottom\":1191},{\"text\":\"IS 13252 (Part 1 )\\\/\",\"left\":369,\"top\":1168,\"right\":1130,\"bottom\":1300},{\"text\":\"IEC 60950-1\",\"left\":599,\"top\":1306,\"right\":1136,\"bottom\":1403},{\"text\":\"000507\",\"left\":743,\"top\":1769,\"right\":1123,\"bottom\":1879},{\"text\":\"www.bis.gov, in\",\"left\":429,\"top\":1886,\"right\":1136,\"bottom\":2006}]",
+      "latencyMs": 133
     }
   ]
 }

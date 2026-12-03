@@ -1,0 +1,21 @@
+id,file,category,expected_result,ground_truth_notes,evaluation_role
+N01,N01_godrej_refrigerator_label.jpg,nameplate,partially_extractable,"make=Godrej; model=RT EON 241 P 3.4; serial absent; manufacture year=2017",worn refrigerator energy label
+N02,N02_hammer_speaker_label.jpg,nameplate,partially_extractable,"make=Hammer; model number=HBTS001; serial absent; manufacture date=April 2025",clear packaging label
+N03,N03_massage_gun_label.jpg,nameplate,partially_extractable,"make absent; model/item=MG-203; serial absent; manufacture date absent",label with deliberately missing fields
+N04,N04_realme_power_bank_label.jpg,nameplate,fully_extractable,"make=realme; model=RMC2501; serial=260316952501200678; manufacture date=July 2026",dense clear packaging label
+N05,N05_hp_laptop_label.jpg,nameplate,partially_extractable,"make=HP; model=14s-fq1089AU; serial=5CD22507S1; manufacture date absent",small low-contrast etched label
+N06,N06_lloyd_ac_label.jpg,nameplate,partially_extractable,"make=Lloyd; model=GLS15I3FWSEV; serial absent; model year=2024",clear air-conditioner energy label
+N07,N07_sinocare_glucose_meter_label.jpg,nameplate,partially_extractable,"make=Sinocare; model=Safe AQ max III; serial=6DPCGR01178; manufacture date absent",clear medical-device label
+N08,N08_bp_monitor_label.jpg,nameplate,partially_extractable,"make=Tata 1mg; model=BP-05; serial absent; manufacture date=March 2023",slightly blurred monitor label
+N09,N09_bajaj_cooler_label.jpg,nameplate,partially_extractable,"make=Bajaj; model=TMH150 (480118); serial=N118 0424 29208; manufacture date absent",clear cooler label
+N10,N10_vivo_charger_label.jpg,nameplate,partially_extractable,"make=vivo; model=V9082H0A0-IN; serial=315B25308403DAA02; manufacture date absent",worn charger label
+D01,D01_cracked_peeling_wall.jpg,damage,crack_and_peeling,"surface=painted plaster wall beside frame; long crack and peeling paint",clear structural surface damage
+D02,D02_chipped_plaster_wall.jpg,damage,chipped_plaster,"surface=painted plaster wall beside frame; chipped and peeling plaster",clear exposed substrate
+D03,D03_cracked_spotted_wall.jpg,damage,crack_and_spots,"surface=painted wall beside frame; long crack with dark spotting",mixed crack and discoloration
+D04,D04_spotted_ceiling_corner.jpg,damage,dark_spotting,"surface=ceiling/wall corner; scattered dark spots and staining",subtle distributed marks
+D05,D05_stained_cracked_tile.jpg,damage,stain_and_crack,"surface=tile/plaster edge; brown staining and cracking",complex boundary damage
+D06,D06_broken_tile_plaster.jpg,damage,broken_surface,"surface=tile/plaster edge; broken finish and exposed substrate",large sharp damage
+D07,D07_stained_panel_holes.jpg,damage,holes_and_staining,"surface=wooden panel; two holes with dark surrounding marks",small localized damage
+D08,D08_peeling_paint_wall.jpg,damage,peeling_paint,"surface=painted wall; peeling finish with thin crack",medium peeling region
+D09,D09_mould_wall_seam.jpg,damage,mould_or_dark_staining,"surface=wall/ceiling seam; long dark speckled band",horizontal dark boundary
+D10,D10_stained_ceiling_light.jpg,damage,water_like_stain,"surface=ceiling around recessed light; brown ring-like staining",localized ceiling stain

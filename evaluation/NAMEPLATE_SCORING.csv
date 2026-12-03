@@ -1,29 +1,30 @@
-frame,field,expected,baseline_actual,baseline_correct,post_fix_actual,post_fix_correct
-N01,make,Electrolux,ELECTROLUX,true,ELECTROLUX,true
-N01,model,KER 4,KER 4V1O,false,KER 4V1O,false
-N01,serial_number,2501202,250 1209,false,250 1209,false
-N02,make,Rolls-Royce,ROLLS ROYGE,false,ROLLS ROYGE,false
-N02,model,H.XIV,H XIV,true,H XIV,true
-N02,serial_number,GU 29,GU29,true,GU29,true
-N03,make,Tohatsu Corporation,TOHATSU CORPORATION,true,TOHATSU CORPORATION,true
-N03,model,MFS9.8A3 or 3V2,3V2(MFS9.8A3),true,3V2(MFS9.8A3,true
-N03,manufacture_date,2015,2015,true,2015,true
-N04,make,Resita,RESITR,false,RESITR,false
-N05,make,Malmbergs,MALMBERGS,true,MALMBERGS,true
-N05,model,MS 711-2,,false,MS 711-2,true
-N05,serial_number,1212073091,1212073091,true,1212073091,true
-N06,make,Canon,AC ADAPTER,false,Canon,true
-N06,model,K30278,220-240V,false,K30278,true
-N07,make,Consolidated Aircraft Corp.,MFG.,false,CONSOLIDATED AIRCRAFT CORP.,true
-N07,model,PBY-5,PBY-5,true,PBY-5,true
-N07,serial_number,68,,false,,false
-N07,manufacture_date,10-17-40,,false,O 17 4O,false
-N08,make,Prelude,OUT,false,PRELUDE,true
-N08,model,A550,l A550,false,A550,true
-N08,serial_number,921100305,,false,921100305,true
-N09,make,Alsthom,TURCO,false,ALSTHOM,true
-N09,model,PG 6541,PG 6541,true,PG 6541,true
-N09,manufacture_date,May 1990,1990,false,May 1990,true
-N10,make,Spillingwerk,SPILLINGMOTOR,false,SPILLINGWERK,true
-N10,model,1CV7,1/min,false,1CV7,true
-N10,serial_number,1964,,false,1964,true
+frame,field,expected,actual,correct,notes
+N01,make,Godrej,MORE STARS,false,Parser selected a nearby heading
+N01,model,RT EON 241 P 3.4,:Frost Free,false,Expected value is present in raw OCR
+N01,manufacture_date,2017,2016,false,Parser selected label-period year
+N02,make,Hammer,For product warranty,false,Expected value is present in raw OCR
+N02,model,HBTS001,Name,false,Raw OCR substituted O for zero
+N02,manufacture_date,April 2025,by,false,Expected value is present in raw OCR
+N03,model,MG-203,C charging cable * 1,false,Raw OCR read the model with punctuation damage
+N04,make,realme,USER GUIDE,false,Expected value is present in raw OCR
+N04,model,RMC2501,RMC2501,true,Exact normalized match
+N04,serial_number,260316952501200678,GUIDE,false,Raw OCR substituted one serial digit
+N04,manufacture_date,July 2026,BY: OPTIEMUS ELECTRONICS,false,Expected value is present in raw OCR
+N05,make,HP,HP Laptop,false,Strict equality does not accept the extra word
+N05,model,14s-fq1089AU,1)EC,false,Small etched model was badly read by OCR
+N05,serial_number,5CD22507S1,,false,Expected value is present in raw OCR but was not associated
+N06,make,Lloyd,POWER SAVINGS,false,Expected value is present in raw OCR
+N06,model,GLS15I3FWSEV,/Year,false,Raw OCR confused I and 1 and joined the year
+N06,manufacture_date,2024,2022,false,Parser selected the label-period year
+N07,make,Sinocare,Blood Glucose Meter,false,Expected value is present in raw OCR
+N07,model,Safe AQ max III,at-20C-55C,false,Raw OCR confused lowercase l and uppercase I
+N07,serial_number,6DPCGR01178,"265 Guyuan Road, Hi-Tech",false,Raw OCR split the serial and confused O and zero
+N08,make,Tata 1mg,,false,OCR was severely degraded on this slightly blurred label
+N08,model,BP-05,T1AG,false,OCR read the model as LSP-05
+N08,manufacture_date,March 2023,2026-0,false,OCR did not preserve the printed date
+N09,make,Bajaj,DBAJAJ,false,Strict equality counts the leading OCR character as wrong
+N09,model,TMH150 (480118),BAJAJ TMH50 (480118),false,OCR dropped the digit 1 and parser retained the make
+N09,serial_number,N118 0424 29208,,false,Expected value is present in raw OCR but was not associated
+N10,make,vivo,vivO,true,Case-insensitive normalized match
+N10,model,V9082H0A0-IN,V9082HOA0-IN,false,OCR confused zero and letter O
+N10,serial_number,315B25308403DAA02,315B25308403DAA2,false,OCR omitted a zero

@@ -1,143 +1,152 @@
-# FieldCapture evaluation report
+# FieldCapture original-capture evaluation
 
-Run date: 2026-12-03  
-Device: Android phone using the release APK  
-Execution: an offline baseline batch followed by a same-dataset parser regression batch through the
-same native quality, ML Kit OCR, damage-analysis, and TypeScript nameplate-parser paths used by the app
+Run date: 3 December 2026
 
-The machine-readable baseline outputs are
-[`evaluation-results.json`](evaluation-results.json) and
-[`evaluation-results-raw.json`](evaluation-results-raw.json). The post-fix regression outputs are
+Device: Android phone using the release APK
+
+Execution: imported-image batch through the app's native quality checks, bundled ML Kit OCR,
+damage heuristic, and TypeScript field parser
+
+The held-out machine-readable outputs are [`evaluation-results.json`](evaluation-results.json) and
+[`evaluation-results-raw.json`](evaluation-results-raw.json). The same-dataset post-fix outputs are
 [`post-fix-evaluation-results.json`](post-fix-evaluation-results.json) and
-[`post-fix-evaluation-results-raw.json`](post-fix-evaluation-results-raw.json). The 28 individual
-field decisions are listed in [`NAMEPLATE_SCORING.csv`](NAMEPLATE_SCORING.csv).
+[`post-fix-evaluation-results-raw.json`](post-fix-evaluation-results-raw.json). The 29 field decisions
+for each run are in [`NAMEPLATE_SCORING.csv`](NAMEPLATE_SCORING.csv) and
+[`POST_FIX_NAMEPLATE_SCORING.csv`](POST_FIX_NAMEPLATE_SCORING.csv).
 
-## Dataset and important limitation
+## Dataset and capture provenance
 
-The run processed all 40 pre-declared frames:
+The run processed the 40 frames declared before evaluation:
 
-| Category | Frames |
-| --- | ---: |
-| Nameplate | 10 |
-| Damage | 8 |
-| Low light | 12 |
-| Intentionally blurred | 10 |
-| **Total** | **40** |
+| Category | Frames | Capture method |
+| --- | ---: | --- |
+| Nameplate | 10 | Original household captures by the project owner's brother |
+| Damage | 10 | Original household captures by the project owner's brother |
+| Low light | 10 | Original fixed-position captures by the project owner |
+| Intentionally blurred | 10 | Original fixed-position captures by the project owner |
+| **Total** | **40** | **All original and used with household permission** |
 
-Twenty blur/low-light frames were captured by the project owner. The other 20 frames are freely
-licensed public images, used as an accessibility accommodation because the project owner has a
-locomotor disability. Their URLs, creators, licences, and access dates are recorded beside the test
-set. This does **not** meet the brief's requirement that every frame be an original capture, and the
-results must not be represented as real-glasses or real-field performance.
+Family assistance was an accessibility accommodation for the project owner's locomotor disability.
+No people are intentionally shown. The source filenames and pre-declared ground truth are stored
+beside the frames in [`test-set`](test-set/README.md).
+
+The files were imported into the app, so this run exercises the same post-capture processing but
+does not measure DAT transport or real-glasses camera performance. Earlier public images were used
+only during initial parser development, removed from the final repository, and excluded from every
+formal number below.
 
 ## Quality-gate results
 
 | Check | Result | Notes |
 | --- | ---: | --- |
-| Low-light frames sent to retake | 12/12 (100%) | 10 were flagged dark; L05 and L08 were caught by blur instead |
-| Low-light frames specifically flagged dark | 10/12 (83.3%) | Mean brightness for L05 and L08 was just above the `45/255` threshold |
-| Intentionally blurred frames flagged blurry | 8/10 (80.0%) | B07 and B10 were false accepts |
+| Low-light frames sent to retake | 10/10 (100%) | All ten were blurry; eight were also below the dark threshold |
+| Low-light frames specifically flagged dark | 8/10 (80%) | L05 and L08 were above the brightness threshold but failed blur |
+| Intentionally blurred frames sent to retake | 8/10 (80%) | B07 and B10 were false accepts |
 | Nameplates accepted for OCR | 10/10 (100%) | Acceptance does not imply correct extraction |
-| Damage frames accepted for analysis | 7/8 (87.5%) | D06 was rejected by the center-framing check |
+| Damage frames accepted for analysis | 10/10 (100%) | Every accepted frame produced type and coverage outputs |
 
-The final thresholds used in this run were:
+Final thresholds:
 
 - mean brightness below `45/255`: too dark;
 - Laplacian variance below `650` for nameplate/general frames: too blurry;
 - Laplacian variance below `120` for damage frames: too blurry;
 - center-detail ratio below `18%`: subject outside the center.
 
-The damage-specific blur threshold is intentionally lower because smooth painted surfaces generated
-low edge variance even when their damage was visible.
-
 ## Nameplate field accuracy
 
-Scoring uses strict normalized equality against the ground truth declared before the run. A field is
-excluded when it is absent, unreadable, or deliberately redacted in the source. Partial dates and
-values with OCR substitutions count as incorrect.
+Scoring uses case-insensitive, punctuation-normalized equality against ground truth frozen before the
+run. Fields absent from the physical label are excluded. Extra words, partial values, and OCR
+substitutions count as incorrect.
 
 | Structured field | Correct | Eligible | Accuracy |
 | --- | ---: | ---: | ---: |
-| Make | 3 | 10 | 30.0% |
-| Model | 4 | 9 | 44.4% |
-| Serial number | 2 | 6 | 33.3% |
-| Manufacture date | 1 | 3 | 33.3% |
-| **All fields** | **10** | **28** | **35.7%** |
+| Make | 1 | 9 | 11.1% |
+| Model | 1 | 10 | 10.0% |
+| Serial number | 0 | 5 | 0.0% |
+| Manufacture date | 0 | 5 | 0.0% |
+| **All eligible fields** | **2** | **29** | **6.9%** |
 
-For diagnosis, the raw OCR text itself contained 21/28 (75.0%) of the expected values under the
-same strict check. The large drop from raw text to structured output shows that the main weakness is
-the deliberately small rule-based field parser, not only ML Kit recognition. Multi-capture consensus
-can fill missing fields during a live walkthrough, but this evaluation scores each frame once.
+As a diagnostic, normalized raw OCR contained 18/29 expected values (62.1%). The large drop from
+raw OCR to structured output shows that field association is the dominant failure, followed by
+character substitutions on small or worn text. This is a fresh held-out result: the parser had
+previously been developed against different public images, not these household labels.
 
-### Post-fix regression
+No parser changes were made from these results before reporting the 6.9% score. Any later tuning on
+these frames must be labelled a same-dataset regression, not a new unbiased evaluation.
 
-One focused parser pass added general label handling for `FRAME`, `Modell`, damaged `Type`, and
-`Fab. No`; manufacturer ordering; unlabelled long serial stickers; and basic localized dates. The same
-40 frames were then run again:
+### Same-dataset parser regression
+
+A focused parser pass then consumed complete labels such as `Model Number`, `Model/Year`, `Item No`,
+and `S/N`; preferred close label/value pairs; handled serials containing spaces; used `Brand` and
+`Marketed by` text; and normalized a few common OCR ambiguities in compact codes.
 
 | Structured field | Correct | Eligible | Accuracy |
 | --- | ---: | ---: | ---: |
-| Make | 8 | 10 | 80.0% |
-| Model | 8 | 9 | 88.9% |
-| Serial number | 4 | 6 | 66.7% |
-| Manufacture date | 2 | 3 | 66.7% |
-| **All fields** | **22** | **28** | **78.6%** |
+| Make | 9 | 9 | 100.0% |
+| Model | 5 | 10 | 50.0% |
+| Serial number | 2 | 5 | 40.0% |
+| Manufacture date | 4 | 5 | 80.0% |
+| **All eligible fields** | **20** | **29** | **69.0%** |
 
-This is a **same-dataset regression result**, not a new unbiased evaluation: the failures from the
-baseline informed the parser changes. Both files are retained so the improvement is reproducible and
-the original 35.7% result is not hidden. The remaining misses are N01 OCR substitutions, N02/N04 make
-substitutions, and N07 serial/date text that ML Kit did not read correctly.
+This improvement from 2/29 to 20/29 is a **same-dataset regression result**, not a second held-out
+evaluation. The original result remains the honest generalization measurement. The regression shows
+that most failures were in the small field-association layer, while the remaining misses mostly
+require OCR recovery that this deliberately simple parser does not attempt.
 
 ## Damage fields
 
-Seven accepted damage frames produced a non-empty damage type and rough frame-coverage estimate.
-Those outputs are present in the JSON report, but this run does not claim accuracy for room, surface,
-or physical size:
+| Field or check | Result | Interpretation |
+| --- | ---: | --- |
+| Non-empty damage type | 10/10 (100%) | Detection/output coverage only |
+| Exact detailed type match | 0/10 (0%) | The heuristic returned broad discoloration classes and missed cracks, holes, and peeling |
+| Non-empty rough frame coverage | 10/10 (100%) | Values ranged from about 7% to 98% of the frame |
+| Room | Not scored | Comes from the voice command, which the image-only batch does not provide |
+| Surface | Not scored | Comes from the voice command, which the image-only batch does not provide |
+| Physical size accuracy | Not scored | No tape measurements; percentage of frame is not real-world area |
 
-- room and surface come from the spoken command and were not supplied to the image-only batch;
-- the public scenes do not have tape-measured dimensions;
-- the offline image heuristic reports percentage of frame, not real-world square footage.
-
-The three voice-command forms and their structured room/surface/note handling were smoke-tested
-separately in the app. They are not included in the 40-frame accuracy percentage.
+The voice flow separately preserves spoken room and surface values in the job record. The image
+heuristic deliberately assigns low confidence (`0.48` or `0.58` for type and `0.45` for size).
 
 ## Latency and cost
 
 | Metric | Result |
 | --- | ---: |
-| Mean processing latency | 56.6 ms/frame |
-| Median | 45.5 ms/frame |
-| 95th percentile | 125 ms/frame |
-| Maximum | 226 ms/frame |
-| Sequential processing time for 40 frames | 2,264 ms |
+| Mean processing latency | 99.3 ms/frame |
+| Median | 53.5 ms/frame |
+| 95th percentile | 286 ms/frame |
+| Minimum / maximum | 25 / 443 ms |
+| Sequential processing time for 40 frames | 3,971 ms |
+| Nameplate mean | 217.3 ms/frame |
+| Damage mean | 92.9 ms/frame |
 
-These measurements cover on-device image processing and extraction after a frame is available; they
-exclude human capture time and DAT transport. ML Kit OCR, the damage heuristic, Android speech
-recognition, and all storage are on-device, so the API/model cost is **$0 per frame and $0 per job**.
-The post-fix regression averaged 50.0 ms/frame, with a 109 ms 95th percentile and 177 ms maximum;
-the parser improvement did not add a meaningful latency penalty.
+These measurements begin after a frame is available and exclude user capture time and DAT
+transport. ML Kit OCR, the image heuristics, Android speech recognition, parsing, and storage all
+run on the phone. There is no paid API, so model/API cost is **$0 per frame and $0 per job**.
+
+The post-fix run averaged 120.6 ms/frame, with a 60 ms median, 362 ms 95th percentile, 500 ms
+maximum, and 4,826 ms sequential total. The parser improvement therefore remains comfortably below
+one second per frame and does not change the $0 cost.
 
 ## Five worst failures
 
-| Frame | Baseline failure | Likely cause | Post-fix outcome |
-| --- | --- | --- | --- |
-| N06 | OCR saw `Canon` and `K30278`, but output make=`AC ADAPTER`, model=`220-240V` | The parser over-prioritized nearby generic label and voltage text | Fixed: `Canon`, `K30278` |
-| N07 | Output make=`MFG.`, missed serial `68` and date `10-17-40` | Small plate layout separated labels from values, and ML Kit omitted/misread the values | Make/model fixed; serial/date still fail |
-| N08 | Output make=`OUT`, model=`l A550`, and missed serial `921100305` | Unlabelled serial on a separate sticker and weak first-line/label association | All eligible fields fixed |
-| N10 | Correct values were visible in OCR, but output model=`1/min`, missed serial, and treated `1964` as a date | OCR damaged `Type`; `Fab. No` and four-digit serial were ambiguous to simple regex rules | All eligible fields fixed |
-| B07 | Intentionally blurred frame was accepted with blur score `2015.3` | Global Laplacian variance stayed high because the scene retained strong textured edges | Remains a false accept |
+| Frame | Held-out failure and likely cause | Post-fix outcome |
+| --- | --- | --- |
+| N01 | 0/3; energy-label headings and values were separated | 2/3; make and year fixed, but broad O/zero normalization changed `EON` to `E0N` |
+| N02 | 0/3; dense packaging text supplied misleading headings | 3/3 after full-label pairing and compact-code normalization |
+| N04 | 1/4; dense layout defeated association and OCR changed one serial digit | 3/4; only the OCR-damaged serial remains wrong |
+| N08 | 0/3; slight blur and low contrast damaged the key OCR lines | 1/3; maker fixed, but model and date are absent from usable OCR |
+| B07 | Blurred frame accepted because textured edges produced variance `2015.3` | Unchanged; image parser fixes do not affect the quality gate |
 
-B10 was another blur false accept at `656.3`, only 6.3 points above the threshold. D06 was the main
-quality false reject because the useful region did not satisfy the center-detail heuristic.
+B10 was the second blur false accept at `656.3`, only 6.3 above the threshold.
 
 ## Conclusions
 
-- The offline quality gate reliably stops dark images, but global Laplacian variance is not enough
-  for every motion-blur case.
-- ML Kit OCR is usable at zero cost. General parser improvements raised same-dataset field accuracy
-  from 35.7% to 78.6%, but a fresh held-out set is needed to measure generalization.
-- Damage coverage is a deliberately rough visual estimate and must not be presented as measured area.
-- The connectivity queue, DAT lifecycle, voice commands, and job output require separate end-to-end
-  demonstrations because this batch measures only image quality and extraction.
-- The sourced-image accommodation is fully disclosed and remains the largest compliance limitation
-  relative to the assignment brief.
+- The on-device gate reliably rejects dark frames but global Laplacian variance still accepts some
+  motion blur.
+- Bundled ML Kit finds much of the label text at zero cost. The held-out parser result was poor, but
+  a labelled same-dataset regression improved it from 6.9% to 69.0%; unfamiliar layouts and OCR
+  character loss remain the main extraction limitations.
+- Damage output is useful only as a low-confidence prompt for review, not as a detailed diagnosis or
+  measured physical area.
+- This batch verifies post-capture processing on original images. DAT lifecycle, voice commands,
+  queue recovery, and job-record creation are demonstrated separately in the live app.

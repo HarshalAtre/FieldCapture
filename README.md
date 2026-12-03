@@ -23,27 +23,22 @@ beside it without mixing JavaScript, Python, and dataset files.
 ## Accessibility and evaluation limitation
 
 The project owner has a locomotor disability that makes collecting the requested range of physical
-scenes impractical. The evaluation set therefore combines freely licensed public images with
-low-light and blurry scenes self-captured from a fixed position. Images are selected in the app.
-With a DAT session active, the normal voice command triggers the accessible imported-image
-quality-check, extraction, and job-record path. Imported files bypass the DAT camera frame because
-Mock Device Kit's still-image setting does not replace `Stream.capturePhoto()` output in this setup.
-The separate phone-camera implementation continues to use the real DAT stream and `capturePhoto()`.
+scenes independently impractical. The formal evaluation therefore uses 20 original household
+nameplate/damage photos captured with help from the owner's brother and 20 original low-light/blur
+photos captured by the owner from a fixed position. All scenes are from the family home, were used
+with permission, and intentionally contain no people.
 
-This is an accessibility accommodation, but it is also an important limitation: the source scenes
-were not photographed by the project owner, so this differs from the brief's request for original
-scenes. Results will be labelled **imported-image evaluation** and will not be presented as proof of
-real field performance. If practical, one or two family-assisted physical captures will be reported
-separately as a small end-to-end smoke test, not as the full dataset. Every evaluation image must
-have a recorded source URL, creator, license, and access date; only images that are free to reuse
-will be included.
+Images are selected in the app. With a DAT session active, the normal voice command triggers the
+accessible imported-image quality-check, extraction, and job-record path. Imported files bypass the
+DAT camera frame because Mock Device Kit's still-image setting does not replace
+`Stream.capturePhoto()` output in this setup. The normal camera implementation still uses the DAT
+stream and `capturePhoto()`.
 
-The complete 40-frame set is indexed in
-[`evaluation/test-set`](evaluation/test-set/README.md). The first 20 sourced cases are split between
-[`evaluation/test-set/starter-10`](evaluation/test-set/starter-10/README.md) and
-[`evaluation/test-set/additional-10`](evaluation/test-set/additional-10/README.md); the 20 original
-quality-gate captures are in
-[`evaluation/test-set/self-captured-20`](evaluation/test-set/self-captured-20/README.md).
+This means the 40-frame results measure real on-device post-capture processing, but not DAT
+transport or real-glasses camera performance. The complete original set, provenance, and frozen
+ground truth are in [`evaluation/test-set`](evaluation/test-set/README.md). Earlier public images
+used during initial development were removed from the final repository and are excluded from every
+formal score.
 
 ## Current review slice
 
@@ -62,6 +57,8 @@ Implemented in React Native:
   catalog.
 - Persistent offline evidence queue with a free connectivity simulator and automatic upload recovery.
 - Simple offline damage/discoloration and frame-coverage estimates with deliberately low confidence.
+- Explicit `possible damage`/`no clear damage` wording so a completed heuristic is not presented as
+  confirmed damage detection.
 - Accessible test-image evaluation path, clearly separated from DAT camera captures and tagged in
   job evidence.
 - A low-rate DAT alignment preview for Mock Device testing before capture.
@@ -70,9 +67,12 @@ Implemented in React Native:
 - A measured evaluation report covering quality gates, field accuracy, latency, cost, and failures.
 
 The completed results are in
-[`evaluation/EVALUATION_REPORT.md`](evaluation/EVALUATION_REPORT.md). The strict structured
-nameplate baseline is **10/28 fields (35.7%)**. A focused parser fix reached **22/28 (78.6%)** on the
-same frames; the report labels that second number as a regression result, not an unbiased evaluation.
+[`evaluation/EVALUATION_REPORT.md`](evaluation/EVALUATION_REPORT.md). On the original held-out set,
+the quality gate rejected **10/10 low-light** and **8/10 intentionally blurred** frames. Strict
+structured nameplate accuracy was only **2/29 fields (6.9%)**, while normalized raw OCR contained
+**18/29 (62.1%)**. This poor parser generalization is reported as a limitation rather than hidden by
+tuning on the formal set. A clearly labelled same-dataset parser regression reached **20/29
+(69.0%)**; the held-out 6.9% score remains preserved.
 
 ## Build the React Native app
 
@@ -129,10 +129,9 @@ parser accepts a few common variants such as “name plate” and “name left.�
   `156.4`.
 - Less than `18%` of edge detail in the center region: subject is badly framed.
 
-These were the final values used for the documented 40-frame evaluation. Results show that the dark
-gate rejected all 12 low-light cases, while the blur gate rejected 8 of 10 intentionally blurred
-cases. The two false accepts are documented rather than tuning the threshold after seeing the test
-set.
+These were the final values used for the documented 40-frame evaluation. The gate sent all 10
+low-light cases and 8 of 10 intentionally blurred cases to retake. The two false accepts are
+documented rather than tuning the threshold after seeing the held-out set.
 
 ## Vision model and cost
 
@@ -141,11 +140,13 @@ without a network download, needs no API key, and costs **$0 per job**. TypeScri
 OCR lines to make, model, serial number, and manufacture date, with a confidence score for every
 field. Missing fields are combined across accepted retakes.
 
-In the formal baseline, the structured parser matched 10 of 28 eligible nameplate fields (35.7%).
-The raw OCR contained 21 of 28 expected values (75.0%), identifying field association and parsing as
-the main weakness. A focused general parser pass then reached 22 of 28 (78.6%) on the same frames.
-Both runs are retained; see the evaluation report for per-field scores, failures, and the warning
-that the post-fix score is not a fresh held-out evaluation.
+On 10 original household labels held out from parser development, the structured parser matched only
+2 of 29 eligible fields (6.9%). Normalized raw OCR contained 18 of 29 (62.1%), identifying layout and
+field association as the main weakness, with small-text OCR substitutions as a second cause. No
+formal-set-driven parser fix is included in that number. Earlier public-image development runs are
+not presented as formal accuracy. A focused parser update
+reached 20 of 29 fields (69.0%) on the same original frames. That number demonstrates a measured fix
+but is explicitly reported as a same-dataset regression, not fresh generalization accuracy.
 
 ## Alignment preview tradeoff
 

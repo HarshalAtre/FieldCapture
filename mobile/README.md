@@ -14,21 +14,22 @@ Android and iOS SDKs rather than an official React Native package.
 
 Everything in this prototype is free to build and run. No paid API or trial is configured.
 
-## Current review slice
+## Implemented prototype
 
 - Create and prepare mock Ray-Ban Meta glasses.
 - Send registration, device, message, and session state from Kotlin to TypeScript.
-- Start and stop a DAT session from React Native.
+- Start, pause, resume, stop, disconnect, and recover a DAT session from React Native.
 - Stream the phone camera through Mock Device Kit and capture frames locally.
 - Recognize the three field commands through DAT Speech and parse them in TypeScript.
 - Reject dark, blurry, or badly centered captures before extraction.
 - Extract nameplate fields offline with bundled ML Kit OCR and combine evidence across retakes.
+- Flag possible damage with deliberately low-confidence type and frame-coverage estimates.
+- Persist structured job records, notes, evidence, and draft line items.
+- Queue evidence while offline and upload it when simulated connectivity returns.
+- Run the reproducible 40-frame original-capture evaluation from a labelled developer tool.
 - Show a low-rate preview from the same DAT stream to align mock captures.
 - Build a directly installable Android release APK.
 - Initialize React Native before DAT so both SDKs share SoLoader safely.
-
-Damage extraction, persistence, and job records are not included in
-this slice.
 
 ## Commands
 
