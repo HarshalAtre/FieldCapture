@@ -1,0 +1,11 @@
+id,file,category,expected_result,ground_truth_notes,evaluation_role
+N01,N01_motor_nameplate.jpg,nameplate,partially_extractable,"make=Electrolux; model/type=KER 4; serial=2501202; manufacture date absent",ordinary OCR
+N02,N02_rolls_royce_plate.jpg,nameplate,partially_extractable,"make=Rolls-Royce; model=H.XIV; unit number=GU 29; manufacture date absent",engraved low-contrast text
+N03,N03_tohatsu_serial_plate.jpg,nameplate,partially_extractable,"make=Tohatsu Corporation; model=MFS9.8A3 or 3V2; date=2015; serial intentionally redacted at source",clear text with missing serial
+N04,N04_resita_data_plate.jpg,nameplate,likely_failure,"make=Resita; plate is very small in a wide historical image",worst-case framing and text size
+D01,D01_ceiling_water_spot.jpg,damage,water_damage,"surface=ceiling; peeling and discoloured area",subtle damage boundary
+D02,D02_peeling_sheetrock.jpg,damage,water_damage,"surface=ceiling/sheetrock; peeling paint and brown discoloration",clear medium damage
+D03,D03_water_damaged_wall.jpg,damage,water_damage,"surface=wall; severe staining and flaking near pipes",complex large damage
+D04,D04_concrete_water_stain.jpg,damage,water_stain,"surface=concrete floor; faint water marks",subtle low-contrast damage
+L01,L01_dark_room.jpg,low_light,quality_gate_boundary,"darkroom with red task lighting; may pass or fail depending on average brightness",low-light boundary case
+L02,L02_darkroom_interior.jpg,low_light,retake_too_dark,"near-black room interior",clear low-light rejection

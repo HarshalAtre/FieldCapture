@@ -13,6 +13,8 @@ export type QualitySnapshot = {
   centerDetail: number;
 };
 
+export type CaptureSource = 'mock_phone_camera' | 'imported_test_image';
+
 export type NameplateFields = {
   make: FieldValue;
   model: FieldValue;
@@ -25,6 +27,7 @@ export type Evidence = {
   kind: 'nameplate' | 'damage';
   capturedAt: string;
   imageUri: string;
+  source?: CaptureSource;
   uploadStatus: 'pending' | 'uploaded';
   quality: QualitySnapshot;
   fields: Record<string, FieldValue>;
@@ -35,6 +38,7 @@ export type FieldNote = {
   createdAt: string;
   text: string;
   confidence: number;
+  fields: Record<string, FieldValue>;
 };
 
 export type DraftLineItem = {
@@ -102,6 +106,7 @@ export function recordNameplate(
   job: JobRecord,
   fields: NameplateFields,
   imageUri: string,
+  source: CaptureSource,
   quality: QualitySnapshot,
 ): JobRecord {
   const now = new Date().toISOString();
@@ -110,6 +115,7 @@ export function recordNameplate(
     kind: 'nameplate',
     capturedAt: now,
     imageUri,
+    source,
     uploadStatus: 'pending',
     quality,
     fields,
@@ -128,7 +134,13 @@ export function recordNote(job: JobRecord, text: string, confidence: number): Jo
     updatedAt: now,
     notes: [
       ...job.notes,
-      {id: `note-${Date.now()}`, createdAt: now, text, confidence},
+      {
+        id: `note-${Date.now()}`,
+        createdAt: now,
+        text,
+        confidence,
+        fields: extractNoteFields(text, confidence),
+      },
     ],
   };
 }
@@ -138,6 +150,9 @@ export function recordDamage(
   room: string,
   surface: string,
   speechConfidence: number,
+  damageType: FieldValue,
+  roughSize: FieldValue,
+  source: CaptureSource,
   imageUri: string,
   quality: QualitySnapshot,
 ): JobRecord {
@@ -147,13 +162,14 @@ export function recordDamage(
     kind: 'damage',
     capturedAt: now,
     imageUri,
+    source,
     uploadStatus: 'pending',
     quality,
     fields: {
       room: {value: room, confidence: speechConfidence},
       surface: {value: surface, confidence: speechConfidence},
-      damageType: {value: null, confidence: 0},
-      roughSize: {value: null, confidence: 0},
+      damageType,
+      roughSize,
     },
   };
   const evidenceList = [...job.evidence, evidence];
@@ -171,6 +187,14 @@ function mapLineItems(evidence: Evidence[]): DraftLineItem[] {
   for (const item of damage) {
     codes.add('INS-MOISTURE');
     const surface = item.fields.surface?.value?.toLowerCase() ?? '';
+    const damageType = item.fields.damageType?.value?.toLowerCase() ?? '';
+    if (damageType.includes('water') || damageType.includes('stain')) {
+      codes.add('DRY-AIRMOVER');
+      codes.add('DRY-DEHUM');
+    }
+    if (damageType.includes('mold')) {
+      codes.add('CLN-ANTIMIC');
+    }
     if (surface.includes('wall') || surface.includes('ceiling')) {
       codes.add('DEM-DRYWALL');
       codes.add('RPL-DRYWALL');
@@ -187,4 +211,50 @@ function mapLineItems(evidence: Evidence[]): DraftLineItem[] {
     reason: 'Drafted from captured damage evidence; quantity requires review.',
     confidence: 0.55,
   }));
+}
+
+function extractNoteFields(
+  text: string,
+  speechConfidence: number,
+): Record<string, FieldValue> {
+  const normalized = text.toLowerCase();
+  const findKeyword = (words: string[]) =>
+    words.find(word => normalized.includes(word)) ?? null;
+  const subject = findKeyword([
+    'subfloor',
+    'drywall',
+    'ceiling',
+    'floor',
+    'wall',
+    'cabinet',
+    'pipe',
+  ]);
+  const condition = findKeyword([
+    'soft',
+    'wet',
+    'damp',
+    'stained',
+    'cracked',
+    'sagging',
+    'warped',
+    'leaking',
+  ]);
+  const locationMatch = normalized.match(
+    /\b(?:by|near|under|above|behind|inside)\s+(.+)$/,
+  );
+  const category = /wet|damp|water|stain|leak|moisture/.test(normalized)
+    ? 'moisture observation'
+    : /soft|crack|sag|warp/.test(normalized)
+      ? 'material condition'
+      : 'general observation';
+
+  return {
+    category: {value: category, confidence: condition ? 0.75 : 0.55},
+    subject: {value: subject, confidence: subject ? 0.8 : 0},
+    condition: {value: condition, confidence: condition ? 0.8 : 0},
+    location: {
+      value: locationMatch?.[1] ?? null,
+      confidence: locationMatch ? speechConfidence : 0,
+    },
+  };
 }

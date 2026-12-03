@@ -1,9 +1,12 @@
 package com.cozmoai.fieldcapture
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -54,7 +57,7 @@ import android.util.Base64
 
 class DatModule(
     private val context: ReactApplicationContext,
-) : ReactContextBaseJavaModule(context) {
+) : ReactContextBaseJavaModule(context), ActivityEventListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mockDeviceKit = MockDeviceKit.getInstance(context.applicationContext)
     private val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -86,11 +89,20 @@ class DatModule(
     private var ocrText = ""
     private var ocrLinesJson = "[]"
     private var ocrId = 0
+    private var damageAnalysisStatus = "NOT_STARTED"
+    private var damageType = ""
+    private var damageTypeConfidence = 0.0
+    private var damageRoughSize = ""
+    private var damageSizeConfidence = 0.0
+    private var damageAreaRatio = 0.0
+    private var captureSource = "mock_phone_camera"
+    private var selectedTestImageUri: String? = null
     private var previewUri: String? = null
     private var previewGuidance = "Waiting for the DAT camera stream."
     private var message = "Set up the mock glasses to begin."
     private var error: String? = null
     private var listenerCount = 0
+    private var imagePickerPromise: Promise? = null
 
     private var session: DeviceSession? = null
     private var mockGlasses: MockGlasses? = null
@@ -107,6 +119,7 @@ class DatModule(
     private var speechErrorJob: Job? = null
 
     init {
+        context.addActivityEventListener(this)
         scope.launch {
             Wearables.registrationState.collect { state ->
                 registrationState = state
@@ -129,6 +142,93 @@ class DatModule(
     fun getState(promise: Promise) {
         promise.resolve(currentState())
     }
+
+    @ReactMethod
+    fun resetTestCase(promise: Promise) {
+        captureCount = 0
+        lastCaptureUri = null
+        lastTranscript = ""
+        transcriptConfidence = -1f
+        qualityStatus = "NOT_CHECKED"
+        qualityMessage = "Capture a frame to run the quality check."
+        brightnessScore = -1.0
+        blurScore = -1.0
+        framingScore = -1.0
+        extractionStatus = "NOT_STARTED"
+        ocrText = ""
+        ocrLinesJson = "[]"
+        damageAnalysisStatus = "NOT_STARTED"
+        damageType = ""
+        damageTypeConfidence = 0.0
+        damageRoughSize = ""
+        damageSizeConfidence = 0.0
+        damageAreaRatio = 0.0
+        captureSource = "mock_phone_camera"
+        selectedTestImageUri = null
+        message = "Test case reset. Choose a capture source."
+        error = null
+        emitState()
+        promise.resolve(currentState())
+    }
+
+    @ReactMethod
+    fun selectMockCapturedImage(promise: Promise) {
+        val glasses = mockGlasses
+        val activity = context.currentActivity
+        if (glasses == null || !mockDeviceReady) {
+            promise.reject("MOCK_NOT_READY", "Set up the mock glasses before selecting a test image.")
+            return
+        }
+        if (activity == null) {
+            promise.reject("NO_ACTIVITY", "The Android image picker is unavailable.")
+            return
+        }
+        if (imagePickerPromise != null) {
+            promise.reject("PICKER_ACTIVE", "The image picker is already open.")
+            return
+        }
+
+        imagePickerPromise = promise
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        activity.startActivityForResult(intent, TEST_IMAGE_REQUEST_CODE)
+    }
+
+    override fun onActivityResult(
+        activity: Activity,
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        if (requestCode != TEST_IMAGE_REQUEST_CODE) return
+        val promise = imagePickerPromise ?: return
+        imagePickerPromise = null
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            promise.reject("IMAGE_NOT_SELECTED", "No test image was selected.")
+            return
+        }
+
+        try {
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+            selectedTestImageUri = uri.toString()
+            captureSource = "imported_test_image"
+            message = "Imported test image is ready for the accessible evaluation path."
+            error = null
+            emitState()
+            promise.resolve(uri.toString())
+        } catch (exception: Exception) {
+            promise.reject("IMAGE_SETUP_FAILED", exception)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) = Unit
 
     @ReactMethod
     fun setupMockDevice(promise: Promise) {
@@ -221,63 +321,36 @@ class DatModule(
         isCapturing = true
         qualityStatus = "CHECKING"
         qualityMessage = "Checking brightness, blur, and framing..."
-        message = "Capturing a frame from the mock glasses..."
+        if (captureType == "damage") {
+            damageAnalysisStatus = "WAITING_FOR_QUALITY"
+        }
+        message = if (captureSource == "imported_test_image") {
+            "Loading the selected imported test image..."
+        } else {
+            "Capturing a frame from the mock glasses..."
+        }
         error = null
         emitState()
 
         scope.launch {
+            if (captureSource == "imported_test_image") {
+                val photo = loadImportedPhoto()
+                if (photo == null) {
+                    isCapturing = false
+                    qualityStatus = "ERROR"
+                    qualityMessage = "The imported image could not be opened."
+                    message = qualityMessage
+                    emitState()
+                    promise.reject("IMPORTED_IMAGE_FAILED", qualityMessage)
+                } else {
+                    processPhoto(photo, captureType, promise)
+                }
+                return@launch
+            }
+
             captureMutex.withLock { activeStream.capturePhoto() }.fold(
                 onSuccess = { photo ->
-                    scope.launch {
-                        try {
-                            val quality = analyzePhoto(photo)
-                            val file = savePhoto(photo)
-                            lastCaptureUri = Uri.fromFile(file).toString()
-                            captureCount += 1
-                            isCapturing = false
-                            brightnessScore = quality.brightness
-                            blurScore = quality.blur
-                            framingScore = quality.framing
-                            qualityStatus = if (quality.issues.isEmpty()) "ACCEPTED" else "RETAKE"
-                            qualityMessage = if (quality.issues.isEmpty()) {
-                                "Frame quality accepted."
-                            } else {
-                                "Retake: ${quality.issues.joinToString(", ")}."
-                            }
-                            message = qualityMessage
-                            emitState()
-
-                            if (captureType == "nameplate") {
-                                if (quality.issues.isEmpty()) {
-                                    extractionStatus = "RUNNING"
-                                    message = "Reading nameplate text on-device..."
-                                    emitState()
-                                    val ocr = recognizeText(photo)
-                                    ocrText = ocr.text
-                                    ocrLinesJson = ocr.linesJson
-                                    ocrId += 1
-                                    extractionStatus = if (ocrText.isBlank()) "NO_TEXT" else "DONE"
-                                    message = if (ocrText.isBlank()) {
-                                        "No nameplate text found. Try a closer retake."
-                                    } else {
-                                        "Nameplate text extracted."
-                                    }
-                                    emitState()
-                                } else {
-                                    extractionStatus = "WAITING_FOR_RETAKE"
-                                }
-                            }
-                            promise.resolve(lastCaptureUri)
-                        } catch (exception: Exception) {
-                            isCapturing = false
-                            qualityStatus = "ERROR"
-                            qualityMessage = "Quality check failed."
-                            message = "Could not save the captured frame."
-                            error = exception.message
-                            emitState()
-                            promise.reject("CAPTURE_SAVE_FAILED", exception)
-                        }
-                    }
+                    scope.launch { processPhoto(photo, captureType, promise) }
                 },
                 onFailure = { captureError, _ ->
                     isCapturing = false
@@ -289,6 +362,88 @@ class DatModule(
                     promise.reject("CAPTURE_FAILED", captureError.description)
                 },
             )
+        }
+    }
+
+    private suspend fun loadImportedPhoto(): PhotoData.Bitmap? = withContext(Dispatchers.IO) {
+        val uri = selectedTestImageUri?.let(Uri::parse) ?: return@withContext null
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            BitmapFactory.decodeStream(input)?.let { bitmap -> PhotoData.Bitmap(bitmap) }
+        }
+    }
+
+    private suspend fun processPhoto(photo: PhotoData, captureType: String, promise: Promise) {
+        try {
+            val minimumBlur = if (captureType == "damage") {
+                MIN_DAMAGE_BLUR_SCORE
+            } else {
+                MIN_NAMEPLATE_BLUR_SCORE
+            }
+            val quality = analyzePhoto(photo, minimumBlur)
+            val file = savePhoto(photo)
+            lastCaptureUri = Uri.fromFile(file).toString()
+            captureCount += 1
+            isCapturing = false
+            brightnessScore = quality.brightness
+            blurScore = quality.blur
+            framingScore = quality.framing
+            qualityStatus = if (quality.issues.isEmpty()) "ACCEPTED" else "RETAKE"
+            if (captureType == "damage") {
+                damageAnalysisStatus = if (quality.issues.isEmpty()) {
+                    "RUNNING"
+                } else {
+                    "WAITING_FOR_RETAKE"
+                }
+            }
+            qualityMessage = if (quality.issues.isEmpty()) {
+                "Frame quality accepted."
+            } else {
+                "Retake: ${quality.issues.joinToString(", ")}."
+            }
+            message = qualityMessage
+            emitState()
+
+            if (captureType == "nameplate") {
+                if (quality.issues.isEmpty()) {
+                    extractionStatus = "RUNNING"
+                    message = "Reading nameplate text on-device..."
+                    emitState()
+                    val ocr = recognizeText(photo)
+                    ocrText = ocr.text
+                    ocrLinesJson = ocr.linesJson
+                    ocrId += 1
+                    extractionStatus = if (ocrText.isBlank()) "NO_TEXT" else "DONE"
+                    message = if (ocrText.isBlank()) {
+                        "No nameplate text found. Try a closer retake."
+                    } else {
+                        "Nameplate text extracted."
+                    }
+                    emitState()
+                } else {
+                    extractionStatus = "WAITING_FOR_RETAKE"
+                }
+            } else if (captureType == "damage" && quality.issues.isEmpty()) {
+                message = "Analyzing visible damage on-device..."
+                emitState()
+                val damage = analyzeDamage(photo)
+                damageType = damage.type
+                damageTypeConfidence = damage.typeConfidence
+                damageRoughSize = damage.roughSize
+                damageSizeConfidence = damage.sizeConfidence
+                damageAreaRatio = damage.areaRatio
+                damageAnalysisStatus = "DONE"
+                message = "Damage fields extracted. Review the low-confidence estimate."
+                emitState()
+            }
+            promise.resolve(lastCaptureUri)
+        } catch (exception: Exception) {
+            isCapturing = false
+            qualityStatus = "ERROR"
+            qualityMessage = "Quality check failed."
+            message = "Could not save the captured frame."
+            error = exception.message
+            emitState()
+            promise.reject("CAPTURE_SAVE_FAILED", exception)
         }
     }
 
@@ -620,7 +775,10 @@ class DatModule(
         }
     }
 
-    private suspend fun analyzePhoto(photo: PhotoData): QualityResult = withContext(Dispatchers.Default) {
+    private suspend fun analyzePhoto(
+        photo: PhotoData,
+        minimumBlur: Double = MIN_NAMEPLATE_BLUR_SCORE,
+    ): QualityResult = withContext(Dispatchers.Default) {
         val source = when (photo) {
             is PhotoData.Bitmap -> photo.bitmap
             is PhotoData.HEIC -> {
@@ -694,7 +852,7 @@ class DatModule(
         val framing = if (gradientTotal == 0.0) 0.0 else centerGradientTotal / gradientTotal
         val issues = buildList {
             if (brightness < MIN_BRIGHTNESS) add("too dark")
-            if (blur < MIN_BLUR_SCORE) add("too blurry")
+            if (blur < minimumBlur) add("too blurry")
             if (framing < MIN_CENTER_DETAIL_RATIO) add("subject is outside the center")
         }
 
@@ -726,6 +884,108 @@ class DatModule(
             )
         }
         OcrResult(result.text.trim(), lines.toString())
+    }
+
+    private suspend fun analyzeDamage(photo: PhotoData): DamageResult = withContext(Dispatchers.Default) {
+        val source = when (photo) {
+            is PhotoData.Bitmap -> photo.bitmap
+            is PhotoData.HEIC -> {
+                val buffer = photo.data.duplicate().apply { rewind() }
+                val bytes = ByteArray(buffer.remaining())
+                buffer.get(bytes)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }
+        } ?: return@withContext DamageResult(
+            type = "analysis unavailable",
+            typeConfidence = 0.0,
+            roughSize = "not estimated",
+            sizeConfidence = 0.0,
+            areaRatio = 0.0,
+        )
+
+        val largestSide = max(source.width, source.height).coerceAtLeast(1)
+        val scale = (DAMAGE_SAMPLE_SIZE.toFloat() / largestSide).coerceAtMost(1f)
+        val width = (source.width * scale).toInt().coerceAtLeast(10)
+        val height = (source.height * scale).toInt().coerceAtLeast(10)
+        val sample = Bitmap.createScaledBitmap(source, width, height, true)
+        val pixels = IntArray(width * height)
+        sample.getPixels(pixels, 0, width, 0, 0, width, height)
+        if (sample !== source) sample.recycle()
+
+        val borderX = (width * 0.15).toInt().coerceAtLeast(1)
+        val borderY = (height * 0.15).toInt().coerceAtLeast(1)
+        var borderRed = 0L
+        var borderGreen = 0L
+        var borderBlue = 0L
+        var borderCount = 0
+
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                if (x < borderX || x >= width - borderX || y < borderY || y >= height - borderY) {
+                    val pixel = pixels[y * width + x]
+                    borderRed += (pixel shr 16) and 0xff
+                    borderGreen += (pixel shr 8) and 0xff
+                    borderBlue += pixel and 0xff
+                    borderCount += 1
+                }
+            }
+        }
+
+        val baseRed = borderRed.toDouble() / borderCount
+        val baseGreen = borderGreen.toDouble() / borderCount
+        val baseBlue = borderBlue.toDouble() / borderCount
+        val baseBrightness = (baseRed + baseGreen + baseBlue) / 3.0
+        var inspected = 0
+        var different = 0
+        var darkDifferent = 0
+        var greenDifferent = 0
+
+        for (y in borderY until height - borderY) {
+            for (x in borderX until width - borderX) {
+                val pixel = pixels[y * width + x]
+                val red = (pixel shr 16) and 0xff
+                val green = (pixel shr 8) and 0xff
+                val blue = pixel and 0xff
+                val redDelta = red - baseRed
+                val greenDelta = green - baseGreen
+                val blueDelta = blue - baseBlue
+                val colorDistance =
+                    redDelta * redDelta + greenDelta * greenDelta + blueDelta * blueDelta
+                inspected += 1
+                if (colorDistance > DAMAGE_COLOR_DISTANCE_SQUARED) {
+                    different += 1
+                    val brightness = (red + green + blue) / 3.0
+                    if (brightness < baseBrightness - 25.0) darkDifferent += 1
+                    if (green > red * 1.08 && green > blue * 1.05 && brightness < 150.0) {
+                        greenDifferent += 1
+                    }
+                }
+            }
+        }
+
+        val areaRatio = if (inspected == 0) 0.0 else different.toDouble() / inspected
+        val darkRatio = if (different == 0) 0.0 else darkDifferent.toDouble() / different
+        val greenRatio = if (different == 0) 0.0 else greenDifferent.toDouble() / different
+        val type = when {
+            areaRatio < 0.03 -> "no clear visible damage"
+            greenRatio > 0.20 -> "possible mold or green discoloration"
+            darkRatio > 0.45 -> "possible water staining or dark discoloration"
+            else -> "visible surface discoloration"
+        }
+        val typeConfidence = when {
+            areaRatio < 0.03 -> 0.35
+            greenRatio > 0.20 -> 0.55
+            darkRatio > 0.45 -> 0.58
+            else -> 0.48
+        }
+        val roughSize = when {
+            areaRatio < 0.03 -> "not estimated"
+            areaRatio < 0.10 -> "small (~${(areaRatio * 100).toInt()}% of frame)"
+            areaRatio < 0.30 -> "medium (~${(areaRatio * 100).toInt()}% of frame)"
+            else -> "large (~${(areaRatio * 100).toInt()}% of frame)"
+        }
+        val sizeConfidence = if (areaRatio < 0.03) 0.0 else 0.45
+        DamageResult(type, typeConfidence, roughSize, sizeConfidence, areaRatio)
     }
 
     private fun startAlignmentPreview(activeStream: Stream) {
@@ -833,6 +1093,14 @@ class DatModule(
         putString("ocrText", ocrText)
         putString("ocrLinesJson", ocrLinesJson)
         putInt("ocrId", ocrId)
+        putString("damageAnalysisStatus", damageAnalysisStatus)
+        putString("damageType", damageType)
+        putDouble("damageTypeConfidence", damageTypeConfidence)
+        putString("damageRoughSize", damageRoughSize)
+        putDouble("damageSizeConfidence", damageSizeConfidence)
+        putDouble("damageAreaRatio", damageAreaRatio)
+        putString("captureSource", captureSource)
+        selectedTestImageUri?.let { putString("selectedTestImageUri", it) }
         previewUri?.let { putString("previewUri", it) }
         putString("previewGuidance", previewGuidance)
         putBoolean(
@@ -861,6 +1129,7 @@ class DatModule(
     }
 
     override fun invalidate() {
+        context.removeActivityEventListener(this)
         speech?.stop()
         camera?.stop()
         session?.stop()
@@ -875,10 +1144,14 @@ class DatModule(
         const val STATE_EVENT = "DatStateChanged"
         private const val QUALITY_SAMPLE_SIZE = 160
         private const val MIN_BRIGHTNESS = 45.0
-        private const val MIN_BLUR_SCORE = 650.0
+        private const val MIN_NAMEPLATE_BLUR_SCORE = 650.0
+        private const val MIN_DAMAGE_BLUR_SCORE = 120.0
         private const val MIN_CENTER_DETAIL_RATIO = 0.18
         private const val PREVIEW_INTERVAL_MS = 1200L
         private const val PREVIEW_MAX_SIDE = 360
+        private const val DAMAGE_SAMPLE_SIZE = 160
+        private const val DAMAGE_COLOR_DISTANCE_SQUARED = 2500.0
+        private const val TEST_IMAGE_REQUEST_CODE = 4107
     }
 
     private data class QualityResult(
@@ -891,5 +1164,13 @@ class DatModule(
     private data class OcrResult(
         val text: String,
         val linesJson: String,
+    )
+
+    private data class DamageResult(
+        val type: String,
+        val typeConfidence: Double,
+        val roughSize: String,
+        val sizeConfidence: Double,
+        val areaRatio: Double,
     )
 }

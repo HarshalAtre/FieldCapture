@@ -19,7 +19,26 @@ beside it without mixing JavaScript, Python, and dataset files.
 - The project must cost **$0** to build and run.
 - No paid APIs or trials that can begin charging.
 - Code should stay small and easy to explain in a live review.
-- Real evaluation images will be captured by the project owner; no generated or fake test data.
+
+## Accessibility and evaluation limitation
+
+The project owner has a locomotor disability that makes collecting the requested range of physical
+scenes impractical. The evaluation set will therefore use freely licensed public images selected in
+the app. With a DAT session active, the normal voice command triggers the accessible imported-image
+quality-check, extraction, and job-record path. Imported files bypass the DAT camera frame because
+Mock Device Kit's still-image setting does not replace `Stream.capturePhoto()` output in this setup.
+The separate phone-camera implementation continues to use the real DAT stream and `capturePhoto()`.
+
+This is an accessibility accommodation, but it is also an important limitation: the source scenes
+were not photographed by the project owner, so this differs from the brief's request for original
+scenes. Results will be labelled **imported-image evaluation** and will not be presented as proof of
+real field performance. If practical, one or two family-assisted physical captures will be reported
+separately as a small end-to-end smoke test, not as the full dataset. Every evaluation image must
+have a recorded source URL, creator, license, and access date; only images that are free to reuse
+will be included.
+
+The first 10 sourced cases, expected results, and attribution records are in
+[`evaluation/test-set/starter-10`](evaluation/test-set/starter-10/README.md).
 
 ## Current review slice
 
@@ -34,12 +53,17 @@ Implemented in React Native:
 - On-device brightness, blur, and center-framing checks with retake guidance.
 - Offline ML Kit nameplate OCR with positioned field parsing, confidence scores, and multi-capture
   consensus.
+- Persistent JSON job records, structured notes, captured evidence, and a 12-code draft line-item
+  catalog.
+- Simple offline damage/discoloration and frame-coverage estimates with deliberately low confidence.
+- Accessible test-image evaluation path, clearly separated from DAT camera captures and tagged in
+  job evidence.
 - A low-rate DAT alignment preview for Mock Device testing before capture.
 - A directly installable, non-debuggable Android release APK.
 
 Not implemented yet:
 
-- Damage extraction, offline upload queue, job JSON, or line items.
+- Formal 40-frame imported-image evaluation and connectivity-restored upload simulation.
 
 ## Build the React Native app
 
@@ -89,8 +113,11 @@ parser accepts a few common variants such as “name plate” and “name left.�
 ## Capture quality thresholds
 
 - Brightness below `45/255`: too dark.
-- Laplacian variance below `650`: too blurry. This was raised from the initial value after a real
-  motion-blurred phone capture scored about `485` and was incorrectly accepted.
+- Nameplate Laplacian variance below `650`: too blurry. This was raised from the initial value after
+  a real motion-blurred phone capture scored about `485` and was incorrectly accepted.
+- Damage-image Laplacian variance below `120`: too blurry. Damage surfaces can be naturally smooth;
+  using the nameplate threshold incorrectly rejected a usable peeling-sheetrock test image at
+  `156.4`.
 - Less than `18%` of edge detail in the center region: subject is badly framed.
 
 These are provisional values. They will be tuned against the required 40-frame evaluation set.

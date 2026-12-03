@@ -51,6 +51,14 @@ type DatState = {
   ocrText: string;
   ocrLinesJson: string;
   ocrId: number;
+  damageAnalysisStatus: string;
+  damageType: string;
+  damageTypeConfidence: number;
+  damageRoughSize: string;
+  damageSizeConfidence: number;
+  damageAreaRatio: number;
+  captureSource: 'mock_phone_camera' | 'imported_test_image';
+  selectedTestImageUri?: string;
   previewUri?: string;
   previewGuidance: string;
   canStopSession: boolean;
@@ -67,6 +75,8 @@ type DatNativeModule = {
   simulateDisconnect(): Promise<boolean>;
   recoverConnection(): Promise<boolean>;
   captureFrame(captureType: string): Promise<string>;
+  selectMockCapturedImage(): Promise<string>;
+  resetTestCase(): Promise<DatState>;
   stopSession(): Promise<boolean>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
@@ -102,6 +112,13 @@ const initialState: DatState = {
   ocrText: '',
   ocrLinesJson: '[]',
   ocrId: 0,
+  damageAnalysisStatus: 'NOT_STARTED',
+  damageType: '',
+  damageTypeConfidence: 0,
+  damageRoughSize: '',
+  damageSizeConfidence: 0,
+  damageAreaRatio: 0,
+  captureSource: 'mock_phone_camera',
   previewGuidance: 'Waiting for the DAT camera stream.',
   canStopSession: false,
   message: 'Loading DAT bridge...',
@@ -163,6 +180,19 @@ function App() {
     }
 
     await DatModule.setupMockDevice();
+  }
+
+  async function resetTestCase() {
+    if (!DatModule) {
+      throw new Error('DAT native bridge is unavailable.');
+    }
+
+    const nextState = await DatModule.resetTestCase();
+    setNameplateAttempts([]);
+    setLastCommand(undefined);
+    handledCaptureCount.current = 0;
+    pendingDamage.current = undefined;
+    setState(nextState);
   }
 
   useEffect(() => {
@@ -228,7 +258,12 @@ function App() {
     if (command.type === 'capture_nameplate' || command.type === 'capture_damage') {
       const captureType =
         command.type === 'capture_nameplate' ? 'nameplate' : 'damage';
-      DatModule?.captureFrame(captureType).catch(showError);
+      DatModule?.captureFrame(captureType).catch(reason => {
+        if (captureType === 'damage') {
+          pendingDamage.current = undefined;
+        }
+        showError(reason);
+      });
     }
   }, [state.transcriptId, state.lastTranscript, state.transcriptConfidence, showError]);
 
@@ -255,7 +290,7 @@ function App() {
     handledJobOcrId.current = state.ocrId;
     setJob(current =>
       current
-        ? recordNameplate(current, nameplate, state.lastCaptureUri!, {
+        ? recordNameplate(current, nameplate, state.lastCaptureUri!, state.captureSource, {
             brightness: state.brightnessScore,
             blur: state.blurScore,
             centerDetail: state.framingScore,
@@ -270,6 +305,7 @@ function App() {
     state.brightnessScore,
     state.blurScore,
     state.framingScore,
+    state.captureSource,
   ]);
 
   useEffect(() => {
@@ -279,18 +315,27 @@ function App() {
     ) {
       return;
     }
-    handledCaptureCount.current = state.captureCount;
     const command = pendingDamage.current;
-    pendingDamage.current = undefined;
 
+    if (command?.type !== 'capture_damage') {
+      handledCaptureCount.current = state.captureCount;
+      return;
+    }
+    if (state.qualityStatus === 'RETAKE' || state.qualityStatus === 'ERROR') {
+      handledCaptureCount.current = state.captureCount;
+      pendingDamage.current = undefined;
+      return;
+    }
     if (
-      command?.type !== 'capture_damage' ||
       state.qualityStatus !== 'ACCEPTED' ||
+      state.damageAnalysisStatus !== 'DONE' ||
       !state.lastCaptureUri
     ) {
       return;
     }
 
+    handledCaptureCount.current = state.captureCount;
+    pendingDamage.current = undefined;
     setJob(current =>
       current
         ? recordDamage(
@@ -298,6 +343,15 @@ function App() {
             command.room ?? '',
             command.surface ?? '',
             command.confidence,
+            {
+              value: state.damageType || null,
+              confidence: state.damageTypeConfidence,
+            },
+            {
+              value: state.damageRoughSize || null,
+              confidence: state.damageSizeConfidence,
+            },
+            state.captureSource,
             state.lastCaptureUri!,
             {
               brightness: state.brightnessScore,
@@ -310,6 +364,12 @@ function App() {
   }, [
     state.captureCount,
     state.qualityStatus,
+    state.damageAnalysisStatus,
+    state.damageType,
+    state.damageTypeConfidence,
+    state.damageRoughSize,
+    state.damageSizeConfidence,
+    state.captureSource,
     state.lastCaptureUri,
     state.brightnessScore,
     state.blurScore,
@@ -352,6 +412,36 @@ function App() {
             onPress={() => setupMockDevice().catch(showError)}
           />
         </View>
+
+        <View style={styles.button}>
+          <Button
+            title="Choose imported test image"
+            disabled={!state.mockDeviceReady || state.isCapturing}
+            onPress={() => DatModule?.selectMockCapturedImage().catch(showError)}
+          />
+        </View>
+        <View style={styles.button}>
+          <Button
+            title="Reset test case"
+            disabled={state.isCapturing}
+            onPress={() => resetTestCase().catch(showError)}
+          />
+        </View>
+        <Text style={styles.note}>
+          Reset clears the current test result, not the saved job history.
+        </Text>
+        <Text style={styles.note}>
+          Capture source: {state.captureSource}
+        </Text>
+        {state.selectedTestImageUri ? (
+          <View style={styles.previewBlock}>
+            <Text style={styles.commandTitle}>Selected mock capture image</Text>
+            <Image source={{uri: state.selectedTestImageUri}} style={styles.preview} />
+            <Text>
+              Accessible evaluation mode uses this file; the real camera remains the separate DAT path.
+            </Text>
+          </View>
+        ) : null}
 
         <View style={styles.actions}>
           <View style={styles.actionButton}>
@@ -449,7 +539,8 @@ function App() {
               <>
                 {nameplate.needsRetake ? (
                   <Text style={styles.qualityRetake}>
-                    Move closer and retake: missing {nameplate.missingFields.join(', ')}.
+                    Fields not detected: {nameplate.missingFields.join(', ')}. Retake only if they
+                    are visible on the plate.
                   </Text>
                 ) : null}
                 <Text>Combined accepted captures: {nameplate.attempts}</Text>
@@ -459,6 +550,30 @@ function App() {
               </>
             ) : null}
             {state.ocrText ? <Text>OCR: {state.ocrText}</Text> : null}
+          </View>
+        ) : null}
+
+        {state.damageAnalysisStatus !== 'NOT_STARTED' ? (
+          <View style={styles.commandBlock}>
+            <Text style={styles.commandTitle}>
+              Damage extraction: {state.damageAnalysisStatus}
+            </Text>
+            {state.damageAnalysisStatus === 'DONE' ? (
+              <>
+                <Text>
+                  Type: {state.damageType} ({state.damageTypeConfidence.toFixed(2)})
+                </Text>
+                <Text>
+                  Rough size: {state.damageRoughSize} ({state.damageSizeConfidence.toFixed(2)})
+                </Text>
+                <Text>
+                  Visual coverage: {(state.damageAreaRatio * 100).toFixed(1)}%
+                </Text>
+                <Text style={styles.note}>
+                  Visual estimate only; physical dimensions need a reference or depth sensor.
+                </Text>
+              </>
+            ) : null}
           </View>
         ) : null}
 
@@ -558,7 +673,10 @@ function parseVoiceCommand(transcript: string, confidence: number): ParsedComman
     .replace(/[,:.]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const roundedConfidence = Number(confidence.toFixed(2));
+  const roundedConfidence =
+    confidence > 0 ? Number(confidence.toFixed(2)) : 0.5;
+  const normalizeSurface = (value: string) =>
+    value.replace(/\b(north|south|east|west)\s+hall\b/gi, '$1 wall');
 
   if (
     spokenWords === 'capture nameplate' ||
@@ -580,7 +698,7 @@ function parseVoiceCommand(transcript: string, confidence: number): ParsedComman
         type: 'capture_damage',
         confidence: roundedConfidence,
         room: commaParts[0],
-        surface: commaParts.slice(1).join(', '),
+        surface: normalizeSurface(commaParts.slice(1).join(', ')),
       };
     }
 
@@ -589,7 +707,7 @@ function parseVoiceCommand(transcript: string, confidence: number): ParsedComman
       type: 'capture_damage',
       confidence: roundedConfidence,
       room: words.shift() ?? '',
-      surface: words.join(' '),
+      surface: normalizeSurface(words.join(' ')),
     };
   }
 
@@ -676,13 +794,14 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
       : empty();
   };
 
-  const modelLabel = /^model(?:\s*(?:no|number))?\.?\s*[:#-]?\s*/i;
+  const modelLabel =
+    /^(?:model(?:\s*(?:no|number))?|s?typ(?:e)?)\.?\s*[:#-]?\s*/i;
   const serialLabel =
-    /^(?:ser(?:ial)?\s*(?:no|number)?|s\/n)\.?\s*[:#-]?\s*/i;
+    /^(?:ser(?:ial)?\s*(?:no|number)?|s\/n|n[º°o09]|(?:gear\s+)?(?:unit|unt)\s*(?:no|number)?)\.?\s*[:#-]?\s*/i;
   const manufactureLabel =
     /^(?:manufactured?|mfg)(?:\s*date)?\.?\s*[:#-]?\s*/i;
 
-  const model = fieldBeside(modelLabel);
+  let model = fieldBeside(modelLabel);
   const serialNumber = fieldBeside(serialLabel);
   let manufactureDate = fieldBeside(manufactureLabel);
 
@@ -698,13 +817,35 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
   const brandLine = lines.find(line => {
     const value = line.text.trim();
     return (
-      /^[A-Z][A-Z &.-]{1,19}$/.test(value) &&
+      /^[A-Z][A-Z &.-]{2,29}$/.test(value) &&
       !excludedBrandWords.test(value)
     );
   });
-  const make = brandLine
+  let make = brandLine
     ? {value: brandLine.text.trim(), confidence: 0.75}
     : empty();
+
+  // Some older plates put a short Roman-numeral model at the end of the maker line.
+  const makerWithModel = brandLine?.text
+    .trim()
+    .match(/^(.{3,}?)\s+([A-Z]\s+[IVXLCDM]{1,8})$/);
+  if (makerWithModel) {
+    make = {value: makerWithModel[1], confidence: 0.65};
+    if (!model.value) {
+      model = {value: makerWithModel[2], confidence: 0.6};
+    }
+  }
+
+  if (!model.value) {
+    const compactCodes = lines
+      .flatMap(line => line.text.match(/[A-Z0-9]+(?:[()./-][A-Z0-9.()-]+)+/gi) ?? [])
+      .filter(value => /[a-z]/i.test(value) && /\d/.test(value))
+      .filter(value => !/^(?:19|20)\d{2}$/.test(value))
+      .sort((a, b) => Number(b.includes('(')) - Number(a.includes('(')));
+    if (compactCodes[0]) {
+      model = {value: compactCodes[0], confidence: 0.55};
+    }
+  }
 
   const missingFields = [
     !make.value ? 'make' : null,
