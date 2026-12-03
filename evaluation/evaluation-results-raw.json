@@ -1,0 +1,511 @@
+{
+  "generatedAt": "2026-12-03T14:15:31.423628Z",
+  "imageCount": 40,
+  "results": [
+    {
+      "fileName": "B01_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 134.52303370786518,
+      "blur": 116.40436834934762,
+      "centerDetail": 0.25421956071450547,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 113
+    },
+    {
+      "fileName": "B02_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 88.34304775280899,
+      "blur": 646.7687030163705,
+      "centerDetail": 0.31490979579781947,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 55
+    },
+    {
+      "fileName": "B03_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 82.00126404494382,
+      "blur": 119.32583397301785,
+      "centerDetail": 0.2946720415858801,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 46
+    },
+    {
+      "fileName": "B04_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 162.72106741573035,
+      "blur": 127.66694487412913,
+      "centerDetail": 0.256799424471933,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 54
+    },
+    {
+      "fileName": "B05_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 165.88539325842697,
+      "blur": 49.49480440366298,
+      "centerDetail": 0.24359132111070095,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 44
+    },
+    {
+      "fileName": "B06_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 120.76221910112359,
+      "blur": 128.1558761567377,
+      "centerDetail": 0.25373382011284434,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 51
+    },
+    {
+      "fileName": "B07_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 140.52373595505617,
+      "blur": 2015.2830919753405,
+      "centerDetail": 0.3430831103203911,
+      "issues": [],
+      "latencyMs": 55
+    },
+    {
+      "fileName": "B08_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 103.43300561797753,
+      "blur": 56.42350401409844,
+      "centerDetail": 0.21739268428152028,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 44
+    },
+    {
+      "fileName": "B09_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "RETAKE",
+      "brightness": 68.05189606741573,
+      "blur": 233.37506584987733,
+      "centerDetail": 0.23007453248363846,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 54
+    },
+    {
+      "fileName": "B10_blurry.jpg",
+      "category": "blur",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 125.83651685393258,
+      "blur": 656.3234708184568,
+      "centerDetail": 0.2968002627182775,
+      "issues": [],
+      "latencyMs": 50
+    },
+    {
+      "fileName": "D01_ceiling_water_spot.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 150.8178125,
+      "blur": 1746.032877162131,
+      "centerDetail": 0.27001733102253034,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
+      "damageRoughSize": "small (~5% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.05665391156462585,
+      "latencyMs": 20
+    },
+    {
+      "fileName": "D02_peeling_sheetrock.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 126.04412715517242,
+      "blur": 156.43788879316472,
+      "centerDetail": 0.39319856965627964,
+      "issues": [],
+      "damageType": "possible water staining or dark discoloration",
+      "damageTypeConfidence": 0.58,
+      "damageRoughSize": "small (~7% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.07186411149825785,
+      "latencyMs": 10
+    },
+    {
+      "fileName": "D03_water_damaged_wall.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 120.56090801886792,
+      "blur": 9498.843648459551,
+      "centerDetail": 0.3160374009642942,
+      "issues": [],
+      "damageType": "possible water staining or dark discoloration",
+      "damageTypeConfidence": 0.58,
+      "damageRoughSize": "large (~65% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.6556625939849624,
+      "latencyMs": 35
+    },
+    {
+      "fileName": "D04_concrete_water_stain.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 147.78854166666667,
+      "blur": 5400.147037942624,
+      "centerDetail": 0.27439649699672813,
+      "issues": [],
+      "damageType": "possible water staining or dark discoloration",
+      "damageTypeConfidence": 0.58,
+      "damageRoughSize": "medium (~17% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.171875,
+      "latencyMs": 23
+    },
+    {
+      "fileName": "D05_bathroom_peeling_wall.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 111.70034722222222,
+      "blur": 346.17511889407996,
+      "centerDetail": 0.2024999848595878,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
+      "damageRoughSize": "medium (~17% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.17647058823529413,
+      "latencyMs": 13
+    },
+    {
+      "fileName": "D06_mouldy_drywall.png",
+      "category": "damage",
+      "qualityStatus": "RETAKE",
+      "brightness": 208.196875,
+      "blur": 387.473338052802,
+      "centerDetail": 0.1544120351638651,
+      "issues": [
+        "subject is outside the center"
+      ],
+      "latencyMs": 29
+    },
+    {
+      "fileName": "D07_moisture_roof_damage.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 115.69723958333333,
+      "blur": 9995.430682222042,
+      "centerDetail": 0.32031893127452626,
+      "issues": [],
+      "damageType": "possible water staining or dark discoloration",
+      "damageTypeConfidence": 0.58,
+      "damageRoughSize": "large (~75% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.7503188775510204,
+      "latencyMs": 14
+    },
+    {
+      "fileName": "D08_rising_damp_wall.jpg",
+      "category": "damage",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 145.32114726027396,
+      "blur": 3228.677574485279,
+      "centerDetail": 0.31522655508718445,
+      "issues": [],
+      "damageType": "visible surface discoloration",
+      "damageTypeConfidence": 0.48,
+      "damageRoughSize": "large (~77% of frame)",
+      "damageSizeConfidence": 0.45,
+      "damageAreaRatio": 0.772911051212938,
+      "latencyMs": 12
+    },
+    {
+      "fileName": "L01_dark_room.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 31.189622641509434,
+      "blur": 1909.3138981042464,
+      "centerDetail": 0.43855954723702545,
+      "issues": [
+        "too dark"
+      ],
+      "latencyMs": 16
+    },
+    {
+      "fileName": "L02_darkroom_interior.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 7.348681640625,
+      "blur": 1225.3144826736443,
+      "centerDetail": 0.259199092734211,
+      "issues": [
+        "too dark"
+      ],
+      "latencyMs": 8
+    },
+    {
+      "fileName": "L03_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 35.78181179775281,
+      "blur": 280.6607499685265,
+      "centerDetail": 0.3028871527327156,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 45
+    },
+    {
+      "fileName": "L04_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 29.425421348314607,
+      "blur": 40.21740124910536,
+      "centerDetail": 0.2907434808509003,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 47
+    },
+    {
+      "fileName": "L05_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 63.71014344262295,
+      "blur": 45.66480127821869,
+      "centerDetail": 0.249330920398644,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 32
+    },
+    {
+      "fileName": "L06_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 21.746111111111112,
+      "blur": 155.48159390327856,
+      "centerDetail": 0.2962244280253087,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 26
+    },
+    {
+      "fileName": "L07_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 34.81798611111111,
+      "blur": 129.53945714370013,
+      "centerDetail": 0.33094154208760607,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 28
+    },
+    {
+      "fileName": "L08_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 46.48581460674157,
+      "blur": 227.56139126509433,
+      "centerDetail": 0.218586140110539,
+      "issues": [
+        "too blurry"
+      ],
+      "latencyMs": 45
+    },
+    {
+      "fileName": "L09_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 29.70941011235955,
+      "blur": 205.13787532207297,
+      "centerDetail": 0.2532070521799062,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 43
+    },
+    {
+      "fileName": "L10_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 26.965379213483146,
+      "blur": 217.45531869498896,
+      "centerDetail": 0.2291735864825192,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 43
+    },
+    {
+      "fileName": "L11_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 26.57057584269663,
+      "blur": 142.2749050666253,
+      "centerDetail": 0.26885502149277063,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 48
+    },
+    {
+      "fileName": "L12_low_light.jpg",
+      "category": "low_light",
+      "qualityStatus": "RETAKE",
+      "brightness": 5.606320224719101,
+      "blur": 190.1479634597721,
+      "centerDetail": 0.3124375749101079,
+      "issues": [
+        "too dark",
+        "too blurry"
+      ],
+      "latencyMs": 41
+    },
+    {
+      "fileName": "N01_motor_nameplate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 104.0871875,
+      "blur": 5679.67758295876,
+      "centerDetail": 0.3823496195491057,
+      "issues": [],
+      "ocrText": "ELECTROLUX\nSTYP KER 4V1O\nN9 250 1209",
+      "ocrLinesJson": "[{\"text\":\"ELECTROLUX\",\"left\":456,\"top\":571,\"right\":1776,\"bottom\":685},{\"text\":\"STYP KER 4V1O\",\"left\":382,\"top\":665,\"right\":1638,\"bottom\":795},{\"text\":\"N9 250 1209\",\"left\":460,\"top\":768,\"right\":1469,\"bottom\":893}]",
+      "latencyMs": 226
+    },
+    {
+      "fileName": "N02_rolls_royce_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 94.5184375,
+      "blur": 5485.968091483509,
+      "centerDetail": 0.2895408230086178,
+      "issues": [],
+      "ocrText": "ROLLS ROYGE H XIV\nGEAR UNT NO GU29",
+      "ocrLinesJson": "[{\"text\":\"ROLLS ROYGE H XIV\",\"left\":816,\"top\":638,\"right\":1231,\"bottom\":681},{\"text\":\"GEAR UNT NO GU29\",\"left\":786,\"top\":691,\"right\":1224,\"bottom\":733}]",
+      "latencyMs": 83
+    },
+    {
+      "fileName": "N03_tohatsu_serial_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 99.57427083333333,
+      "blur": 7184.293475313443,
+      "centerDetail": 0.3439453506366336,
+      "issues": [],
+      "ocrText": "Outboard Motor\n3V2(MFS9.8A3)\nRated Power: 7.2 kW-5500 rlmin\n36.5-49 kg\nAE\nMass:\n2015 Serial No.\nTOHATSU CORPORATION\n5-4,Azusawa 3-Chome, Itabashi-Ku, Tokyo, Japan\nMade in Japan",
+      "ocrLinesJson": "[{\"text\":\"Outboard Motor\",\"left\":674,\"top\":154,\"right\":1236,\"bottom\":224},{\"text\":\"3V2(MFS9.8A3)\",\"left\":570,\"top\":262,\"right\":1098,\"bottom\":348},{\"text\":\"Rated Power: 7.2 kW-5500 rlmin\",\"left\":572,\"top\":366,\"right\":1722,\"bottom\":442},{\"text\":\"36.5-49 kg\",\"left\":1099,\"top\":463,\"right\":1448,\"bottom\":556},{\"text\":\"AE\",\"left\":1348,\"top\":578,\"right\":1468,\"bottom\":656},{\"text\":\"Mass:\",\"left\":570,\"top\":473,\"right\":765,\"bottom\":543},{\"text\":\"2015 Serial No.\",\"left\":240,\"top\":577,\"right\":892,\"bottom\":656},{\"text\":\"TOHATSU CORPORATION\",\"left\":434,\"top\":712,\"right\":1584,\"bottom\":776},{\"text\":\"5-4,Azusawa 3-Chome, Itabashi-Ku, Tokyo, Japan\",\"left\":176,\"top\":800,\"right\":1694,\"bottom\":886},{\"text\":\"Made in Japan\",\"left\":705,\"top\":902,\"right\":1196,\"bottom\":992}]",
+      "latencyMs": 105
+    },
+    {
+      "fileName": "N04_resita_data_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 85.93079427083333,
+      "blur": 2617.0361233394738,
+      "centerDetail": 0.23126390900018867,
+      "issues": [],
+      "ocrText": "RESITR",
+      "ocrLinesJson": "[{\"text\":\"RESITR\",\"left\":396,\"top\":969,\"right\":507,\"bottom\":1000}]",
+      "latencyMs": 83
+    },
+    {
+      "fileName": "N05_malmbergs_motor_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 112.74055232558139,
+      "blur": 16033.00504706369,
+      "centerDetail": 0.32367109713235503,
+      "issues": [],
+      "ocrText": "MALMBERGS\nTHREE- PHASE INDUCTION MOTOR\nFRAME MS 711-2\nkW 0.37 HP 0.5\nRPM 2730\nV 230400\nHz 50\n|INS.CLF\nA 1.67\/0.97\nIP 55\nCONN. A\/Y\nNO. 1212073091",
+      "ocrLinesJson": "[{\"text\":\"MALMBERGS\",\"left\":78,\"top\":116,\"right\":952,\"bottom\":212},{\"text\":\"THREE- PHASE INDUCTION MOTOR\",\"left\":177,\"top\":260,\"right\":1082,\"bottom\":317},{\"text\":\"FRAME MS 711-2\",\"left\":175,\"top\":334,\"right\":553,\"bottom\":381},{\"text\":\"kW 0.37 HP 0.5\",\"left\":192,\"top\":408,\"right\":672,\"bottom\":450},{\"text\":\"RPM 2730\",\"left\":78,\"top\":476,\"right\":358,\"bottom\":520},{\"text\":\"V 230400\",\"left\":80,\"top\":547,\"right\":359,\"bottom\":590},{\"text\":\"Hz 50\",\"left\":484,\"top\":477,\"right\":678,\"bottom\":520},{\"text\":\"|INS.CLF\",\"left\":738,\"top\":332,\"right\":1017,\"bottom\":388},{\"text\":\"A 1.67\\\/0.97\",\"left\":484,\"top\":546,\"right\":748,\"bottom\":594},{\"text\":\"IP 55\",\"left\":798,\"top\":408,\"right\":919,\"bottom\":452},{\"text\":\"CONN. A\\\/Y\",\"left\":817,\"top\":475,\"right\":1077,\"bottom\":528},{\"text\":\"NO. 1212073091\",\"left\":802,\"top\":546,\"right\":1150,\"bottom\":594}]",
+      "latencyMs": 95
+    },
+    {
+      "fileName": "N06_canon_adapter_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 112.25888157894737,
+      "blur": 4791.308920939903,
+      "centerDetail": 0.33851876089540595,
+      "issues": [],
+      "ocrText": "Canon\nAC ADAPTER\nINPUT: 220-240V 50\/60Hz 0.3A\nOUTPUT: 12V\nA\nTUW\nheifnd\nProduet y\nMARK\nBAUART\nGEPRUFT\nSAFETY\nCANON INC.\nTYPE\nAPPROVED\n06 1 1 47-11\nK30278\nAA46\n1.5A\nFOR USE WITH CANON SCANNER ONLY.\nPOUR SCANNER CANON SEULEMENT.\nQU1-8154\nMADE IN CHINA",
+      "ocrLinesJson": "[{\"text\":\"Canon\",\"left\":248,\"top\":311,\"right\":512,\"bottom\":371},{\"text\":\"AC ADAPTER\",\"left\":247,\"top\":390,\"right\":517,\"bottom\":425},{\"text\":\"INPUT: 220-240V 50\\\/60Hz 0.3A\",\"left\":248,\"top\":456,\"right\":1011,\"bottom\":490},{\"text\":\"OUTPUT: 12V\",\"left\":263,\"top\":497,\"right\":540,\"bottom\":539},{\"text\":\"A\",\"left\":509,\"top\":614,\"right\":566,\"bottom\":672},{\"text\":\"TUW\",\"left\":528,\"top\":680,\"right\":556,\"bottom\":693},{\"text\":\"heifnd\",\"left\":498,\"top\":695,\"right\":578,\"bottom\":710},{\"text\":\"Produet y\",\"left\":491,\"top\":709,\"right\":594,\"bottom\":725},{\"text\":\"MARK\",\"left\":419,\"top\":859,\"right\":552,\"bottom\":886},{\"text\":\"BAUART\",\"left\":621,\"top\":624,\"right\":689,\"bottom\":638},{\"text\":\"GEPRUFT\",\"left\":618,\"top\":638,\"right\":697,\"bottom\":660},{\"text\":\"SAFETY\",\"left\":416,\"top\":788,\"right\":692,\"bottom\":844},{\"text\":\"CANON INC.\",\"left\":246,\"top\":1418,\"right\":476,\"bottom\":1451},{\"text\":\"TYPE\",\"left\":620,\"top\":680,\"right\":660,\"bottom\":694},{\"text\":\"APPROVED\",\"left\":619,\"top\":696,\"right\":712,\"bottom\":713},{\"text\":\"06 1 1 47-11\",\"left\":282,\"top\":911,\"right\":699,\"bottom\":955},{\"text\":\"K30278\",\"left\":823,\"top\":324,\"right\":1011,\"bottom\":371},{\"text\":\"AA46\",\"left\":788,\"top\":911,\"right\":894,\"bottom\":942},{\"text\":\"1.5A\",\"left\":929,\"top\":501,\"right\":1011,\"bottom\":535},{\"text\":\"FOR USE WITH CANON SCANNER ONLY.\",\"left\":244,\"top\":1105,\"right\":998,\"bottom\":1149},{\"text\":\"POUR SCANNER CANON SEULEMENT.\",\"left\":245,\"top\":1147,\"right\":984,\"bottom\":1190},{\"text\":\"QU1-8154\",\"left\":811,\"top\":1337,\"right\":993,\"bottom\":1369},{\"text\":\"MADE IN CHINA\",\"left\":680,\"top\":1429,\"right\":993,\"bottom\":1463}]",
+      "latencyMs": 145
+    },
+    {
+      "fileName": "N07_pby5_data_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 141.40979872881357,
+      "blur": 19558.443237167587,
+      "centerDetail": 0.4438768569894398,
+      "issues": [],
+      "ocrText": "MODEL PBY-5\nSERIAL NO.\nMFG.\nNAVY\nDATE O 17 4O\nCONSOLIDATED\nAIRCRAFT CORP.\nO SAN DIEGO, CALIF. O",
+      "ocrLinesJson": "[{\"text\":\"MODEL PBY-5\",\"left\":296,\"top\":277,\"right\":478,\"bottom\":294},{\"text\":\"SERIAL NO.\",\"left\":314,\"top\":312,\"right\":462,\"bottom\":329},{\"text\":\"MFG.\",\"left\":268,\"top\":343,\"right\":335,\"bottom\":361},{\"text\":\"NAVY\",\"left\":267,\"top\":384,\"right\":339,\"bottom\":400},{\"text\":\"DATE O 17 4O\",\"left\":263,\"top\":419,\"right\":495,\"bottom\":447},{\"text\":\"CONSOLIDATED\",\"left\":272,\"top\":466,\"right\":501,\"bottom\":487},{\"text\":\"AIRCRAFT CORP.\",\"left\":265,\"top\":493,\"right\":508,\"bottom\":514},{\"text\":\"O SAN DIEGO, CALIF. O\",\"left\":253,\"top\":525,\"right\":518,\"bottom\":545}]",
+      "latencyMs": 96
+    },
+    {
+      "fileName": "N08_prelude_a550_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 137.34364583333334,
+      "blur": 6103.10876458423,
+      "centerDetail": 0.3412080338682682,
+      "issues": [],
+      "ocrText": "921100305\nOUT\nPRELUDE\nModell A550\n230V~50Hz\nMADEIN REP. OF KOREA",
+      "ocrLinesJson": "[{\"text\":\"921100305\",\"left\":65,\"top\":183,\"right\":293,\"bottom\":220},{\"text\":\"OUT\",\"left\":305,\"top\":714,\"right\":387,\"bottom\":752},{\"text\":\"PRELUDE\",\"left\":746,\"top\":386,\"right\":1096,\"bottom\":436},{\"text\":\"Modell A550\",\"left\":795,\"top\":453,\"right\":1003,\"bottom\":495},{\"text\":\"230V~50Hz\",\"left\":771,\"top\":513,\"right\":1057,\"bottom\":554},{\"text\":\"MADEIN REP. OF KOREA\",\"left\":769,\"top\":650,\"right\":1033,\"bottom\":671}]",
+      "latencyMs": 86
+    },
+    {
+      "fileName": "N09_alsthom_turbine_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 96.6440625,
+      "blur": 11236.70855686886,
+      "centerDetail": 0.3562309316499261,
+      "issues": [],
+      "ocrText": "TURCO\nVERDICHTER\nGRUNDLAST\nSPITZENLAST\n91-303 535\nALSTHOM\nUSINES\nT 669\n17\nGAS TURBINE\nERDGAS\nBRENNSTOFFOEL\nDE\nERDGAS\nTYP\nGARANTIEWERTE BEI ISO BEDINGUNGEN\nBRENNSTOFFOEL\nSTUFFEN- TURBINEN\nPG 6541\n38340\nBELFORT\n37 500\nABGASTEMPERATUR\n41 390\n40590\nKW\nKW\nKW\nKW\nABGASTEMPERATUR\nHERGESTELLT AM\n541\n575\n5135\n3 STUFFEN\nOC\nU\/MIN\nMAI 1990",
+      "ocrLinesJson": "[{\"text\":\"TURCO\",\"left\":158,\"top\":257,\"right\":229,\"bottom\":274},{\"text\":\"VERDICHTER\",\"left\":129,\"top\":299,\"right\":257,\"bottom\":320},{\"text\":\"GRUNDLAST\",\"left\":129,\"top\":366,\"right\":252,\"bottom\":390},{\"text\":\"SPITZENLAST\",\"left\":127,\"top\":535,\"right\":270,\"bottom\":553},{\"text\":\"91-303 535\",\"left\":153,\"top\":728,\"right\":225,\"bottom\":741},{\"text\":\"ALSTHOM\",\"left\":347,\"top\":52,\"right\":712,\"bottom\":105},{\"text\":\"USINES\",\"left\":289,\"top\":131,\"right\":437,\"bottom\":175},{\"text\":\"T 669\",\"left\":297,\"top\":253,\"right\":348,\"bottom\":269},{\"text\":\"17\",\"left\":311,\"top\":298,\"right\":328,\"bottom\":313},{\"text\":\"GAS TURBINE\",\"left\":404,\"top\":184,\"right\":657,\"bottom\":224},{\"text\":\"ERDGAS\",\"left\":344,\"top\":408,\"right\":432,\"bottom\":425},{\"text\":\"BRENNSTOFFOEL\",\"left\":247,\"top\":443,\"right\":431,\"bottom\":465},{\"text\":\"DE\",\"left\":494,\"top\":139,\"right\":533,\"bottom\":166},{\"text\":\"ERDGAS\",\"left\":343,\"top\":569,\"right\":434,\"bottom\":585},{\"text\":\"TYP\",\"left\":452,\"top\":249,\"right\":495,\"bottom\":265},{\"text\":\"GARANTIEWERTE BEI ISO BEDINGUNGEN\",\"left\":301,\"top\":321,\"right\":751,\"bottom\":348},{\"text\":\"BRENNSTOFFOEL\",\"left\":250,\"top\":610,\"right\":437,\"bottom\":627},{\"text\":\"STUFFEN- TURBINEN\",\"left\":436,\"top\":290,\"right\":663,\"bottom\":311},{\"text\":\"PG 6541\",\"left\":553,\"top\":246,\"right\":634,\"bottom\":263},{\"text\":\"38340\",\"left\":490,\"top\":405,\"right\":551,\"bottom\":422},{\"text\":\"BELFORT\",\"left\":587,\"top\":122,\"right\":772,\"bottom\":164},{\"text\":\"37 500\",\"left\":491,\"top\":446,\"right\":553,\"bottom\":463},{\"text\":\"ABGASTEMPERATUR\",\"left\":364,\"top\":492,\"right\":588,\"bottom\":514},{\"text\":\"41 390\",\"left\":493,\"top\":567,\"right\":554,\"bottom\":584},{\"text\":\"40590\",\"left\":493,\"top\":609,\"right\":555,\"bottom\":626},{\"text\":\"KW\",\"left\":613,\"top\":405,\"right\":644,\"bottom\":421},{\"text\":\"KW\",\"left\":614,\"top\":444,\"right\":648,\"bottom\":460},{\"text\":\"KW\",\"left\":614,\"top\":567,\"right\":649,\"bottom\":583},{\"text\":\"KW\",\"left\":615,\"top\":610,\"right\":649,\"bottom\":626},{\"text\":\"ABGASTEMPERATUR\",\"left\":383,\"top\":650,\"right\":615,\"bottom\":668},{\"text\":\"HERGESTELLT AM\",\"left\":411,\"top\":696,\"right\":621,\"bottom\":713},{\"text\":\"541\",\"left\":678,\"top\":490,\"right\":710,\"bottom\":507},{\"text\":\"575\",\"left\":678,\"top\":646,\"right\":711,\"bottom\":664},{\"text\":\"5135\",\"left\":790,\"top\":242,\"right\":838,\"bottom\":258},{\"text\":\"3 STUFFEN\",\"left\":757,\"top\":287,\"right\":908,\"bottom\":306},{\"text\":\"OC\",\"left\":763,\"top\":647,\"right\":793,\"bottom\":664},{\"text\":\"U\\\/MIN\",\"left\":878,\"top\":241,\"right\":943,\"bottom\":258},{\"text\":\"MAI 1990\",\"left\":719,\"top\":690,\"right\":803,\"bottom\":714}]",
+      "latencyMs": 125
+    },
+    {
+      "fileName": "N10_spillingwerk_plate.jpg",
+      "category": "nameplate",
+      "qualityStatus": "ACCEPTED",
+      "brightness": 78.0782429245283,
+      "blur": 18632.810784793415,
+      "centerDetail": 0.3491972457972771,
+      "issues": [],
+      "ocrText": "SPILLINGMOTOR\nype\nBAUKASIEN MOTOR\n1CV7 Fab. No 1964\n40 PSe\nCyl. Ø 145 mm\nSPILLINGWERK\nHAMBURG\nP1 12 atü\n1500 1\/min\nHub 70 mm\nP2 0,2 atü",
+      "ocrLinesJson": "[{\"text\":\"SPILLINGMOTOR\",\"left\":278,\"top\":115,\"right\":583,\"bottom\":161},{\"text\":\"ype\",\"left\":241,\"top\":407,\"right\":290,\"bottom\":461},{\"text\":\"BAUKASIEN MOTOR\",\"left\":291,\"top\":303,\"right\":585,\"bottom\":341},{\"text\":\"1CV7 Fab. No 1964\",\"left\":421,\"top\":405,\"right\":999,\"bottom\":457},{\"text\":\"40 PSe\",\"left\":341,\"top\":505,\"right\":506,\"bottom\":544},{\"text\":\"Cyl. Ø 145 mm\",\"left\":267,\"top\":598,\"right\":591,\"bottom\":645},{\"text\":\"SPILLINGWERK\",\"left\":640,\"top\":154,\"right\":1070,\"bottom\":228},{\"text\":\"HAMBURG\",\"left\":723,\"top\":250,\"right\":986,\"bottom\":324},{\"text\":\"P1 12 atü\",\"left\":263,\"top\":693,\"right\":439,\"bottom\":738},{\"text\":\"1500 1\\\/min\",\"left\":756,\"top\":502,\"right\":1012,\"bottom\":553},{\"text\":\"Hub 70 mm\",\"left\":730,\"top\":601,\"right\":1022,\"bottom\":648},{\"text\":\"P2 0,2 atü\",\"left\":864,\"top\":700,\"right\":1076,\"bottom\":748}]",
+      "latencyMs": 76
+    }
+  ]
+}

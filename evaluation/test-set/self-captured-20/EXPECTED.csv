@@ -1,0 +1,21 @@
+id,file,category,expected_result,ground_truth_notes,evaluation_role
+B01,B01_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B02,B02_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B03,B03_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B04,B04_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B05,B05_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B06,B06_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B07,B07_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B08,B08_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B09,B09_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+B10,B10_blurry.jpg,blur,retake_too_blurry,"intentionally blurred self-capture",blur rejection
+L03,L03_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L04,L04_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L05,L05_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L06,L06_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L07,L07_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L08,L08_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L09,L09_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L10,L10_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L11,L11_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection
+L12,L12_low_light.jpg,low_light,retake_too_dark,"self-capture made under deliberately low illumination",low-light rejection

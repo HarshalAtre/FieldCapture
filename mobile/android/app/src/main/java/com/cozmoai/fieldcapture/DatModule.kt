@@ -144,6 +144,101 @@ class DatModule(
     }
 
     @ReactMethod
+    fun runEvaluationBatch(promise: Promise) {
+        val directory = context.getExternalFilesDir(null)
+        if (directory == null) {
+            promise.reject("EVALUATION_STORAGE", "App evaluation storage is unavailable.")
+            return
+        }
+        val files = directory.listFiles()
+            ?.filter { it.isFile && it.extension.lowercase() in setOf("jpg", "jpeg", "png") }
+            ?.sortedBy { it.name }
+            .orEmpty()
+        if (files.isEmpty()) {
+            promise.reject(
+                "EVALUATION_EMPTY",
+                "No evaluation images were found in ${directory.absolutePath}.",
+            )
+            return
+        }
+
+        scope.launch {
+            try {
+                val results = JSONArray()
+                for (file in files) {
+                    val startedAt = System.currentTimeMillis()
+                    val bitmap = withContext(Dispatchers.IO) {
+                        BitmapFactory.decodeFile(file.absolutePath)
+                    } ?: continue
+                    val photo = PhotoData.Bitmap(bitmap)
+                    val category = when {
+                        file.name.startsWith("N") -> "nameplate"
+                        file.name.startsWith("D") -> "damage"
+                        file.name.startsWith("L") -> "low_light"
+                        file.name.startsWith("B") -> "blur"
+                        else -> "unknown"
+                    }
+                    val minimumBlur = if (category == "damage") {
+                        MIN_DAMAGE_BLUR_SCORE
+                    } else {
+                        MIN_NAMEPLATE_BLUR_SCORE
+                    }
+                    val quality = analyzePhoto(photo, minimumBlur)
+                    val item = JSONObject()
+                        .put("fileName", file.name)
+                        .put("category", category)
+                        .put("qualityStatus", if (quality.issues.isEmpty()) "ACCEPTED" else "RETAKE")
+                        .put("brightness", quality.brightness)
+                        .put("blur", quality.blur)
+                        .put("centerDetail", quality.framing)
+                        .put("issues", JSONArray(quality.issues))
+
+                    if (quality.issues.isEmpty() && category == "nameplate") {
+                        val ocr = recognizeText(photo)
+                        item.put("ocrText", ocr.text)
+                        item.put("ocrLinesJson", ocr.linesJson)
+                    }
+                    if (quality.issues.isEmpty() && category == "damage") {
+                        val damage = analyzeDamage(photo)
+                        item.put("damageType", damage.type)
+                        item.put("damageTypeConfidence", damage.typeConfidence)
+                        item.put("damageRoughSize", damage.roughSize)
+                        item.put("damageSizeConfidence", damage.sizeConfidence)
+                        item.put("damageAreaRatio", damage.areaRatio)
+                    }
+
+                    item.put("latencyMs", System.currentTimeMillis() - startedAt)
+                    results.put(item)
+                    bitmap.recycle()
+                }
+
+                val report = JSONObject()
+                    .put("generatedAt", java.time.Instant.now().toString())
+                    .put("imageCount", results.length())
+                    .put("results", results)
+                withContext(Dispatchers.IO) {
+                    File(context.getExternalFilesDir(null), "evaluation-results-raw.json")
+                        .writeText(report.toString(2))
+                }
+                promise.resolve(report.toString())
+            } catch (exception: Exception) {
+                promise.reject("EVALUATION_FAILED", exception)
+            }
+        }
+    }
+
+    @ReactMethod
+    fun saveEvaluationReport(reportJson: String, promise: Promise) {
+        try {
+            val file = File(context.getExternalFilesDir(null), "evaluation-results.json")
+            file.writeText(reportJson)
+            promise.resolve(file.absolutePath)
+        } catch (exception: Exception) {
+            promise.reject("EVALUATION_SAVE_FAILED", exception)
+        }
+    }
+
+    @ReactMethod
     fun resetTestCase(promise: Promise) {
         captureCount = 0
         lastCaptureUri = null

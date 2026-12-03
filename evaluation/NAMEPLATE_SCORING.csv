@@ -1,0 +1,29 @@
+frame,field,expected,baseline_actual,baseline_correct,post_fix_actual,post_fix_correct
+N01,make,Electrolux,ELECTROLUX,true,ELECTROLUX,true
+N01,model,KER 4,KER 4V1O,false,KER 4V1O,false
+N01,serial_number,2501202,250 1209,false,250 1209,false
+N02,make,Rolls-Royce,ROLLS ROYGE,false,ROLLS ROYGE,false
+N02,model,H.XIV,H XIV,true,H XIV,true
+N02,serial_number,GU 29,GU29,true,GU29,true
+N03,make,Tohatsu Corporation,TOHATSU CORPORATION,true,TOHATSU CORPORATION,true
+N03,model,MFS9.8A3 or 3V2,3V2(MFS9.8A3),true,3V2(MFS9.8A3,true
+N03,manufacture_date,2015,2015,true,2015,true
+N04,make,Resita,RESITR,false,RESITR,false
+N05,make,Malmbergs,MALMBERGS,true,MALMBERGS,true
+N05,model,MS 711-2,,false,MS 711-2,true
+N05,serial_number,1212073091,1212073091,true,1212073091,true
+N06,make,Canon,AC ADAPTER,false,Canon,true
+N06,model,K30278,220-240V,false,K30278,true
+N07,make,Consolidated Aircraft Corp.,MFG.,false,CONSOLIDATED AIRCRAFT CORP.,true
+N07,model,PBY-5,PBY-5,true,PBY-5,true
+N07,serial_number,68,,false,,false
+N07,manufacture_date,10-17-40,,false,O 17 4O,false
+N08,make,Prelude,OUT,false,PRELUDE,true
+N08,model,A550,l A550,false,A550,true
+N08,serial_number,921100305,,false,921100305,true
+N09,make,Alsthom,TURCO,false,ALSTHOM,true
+N09,model,PG 6541,PG 6541,true,PG 6541,true
+N09,manufacture_date,May 1990,1990,false,May 1990,true
+N10,make,Spillingwerk,SPILLINGMOTOR,false,SPILLINGWERK,true
+N10,model,1CV7,1/min,false,1CV7,true
+N10,serial_number,1964,,false,1964,true

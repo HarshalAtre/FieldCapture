@@ -23,8 +23,9 @@ beside it without mixing JavaScript, Python, and dataset files.
 ## Accessibility and evaluation limitation
 
 The project owner has a locomotor disability that makes collecting the requested range of physical
-scenes impractical. The evaluation set will therefore use freely licensed public images selected in
-the app. With a DAT session active, the normal voice command triggers the accessible imported-image
+scenes impractical. The evaluation set therefore combines freely licensed public images with
+low-light and blurry scenes self-captured from a fixed position. Images are selected in the app.
+With a DAT session active, the normal voice command triggers the accessible imported-image
 quality-check, extraction, and job-record path. Imported files bypass the DAT camera frame because
 Mock Device Kit's still-image setting does not replace `Stream.capturePhoto()` output in this setup.
 The separate phone-camera implementation continues to use the real DAT stream and `capturePhoto()`.
@@ -37,8 +38,12 @@ separately as a small end-to-end smoke test, not as the full dataset. Every eval
 have a recorded source URL, creator, license, and access date; only images that are free to reuse
 will be included.
 
-The first 10 sourced cases, expected results, and attribution records are in
-[`evaluation/test-set/starter-10`](evaluation/test-set/starter-10/README.md).
+The complete 40-frame set is indexed in
+[`evaluation/test-set`](evaluation/test-set/README.md). The first 20 sourced cases are split between
+[`evaluation/test-set/starter-10`](evaluation/test-set/starter-10/README.md) and
+[`evaluation/test-set/additional-10`](evaluation/test-set/additional-10/README.md); the 20 original
+quality-gate captures are in
+[`evaluation/test-set/self-captured-20`](evaluation/test-set/self-captured-20/README.md).
 
 ## Current review slice
 
@@ -61,10 +66,13 @@ Implemented in React Native:
   job evidence.
 - A low-rate DAT alignment preview for Mock Device testing before capture.
 - A directly installable, non-debuggable Android release APK.
+- A repeatable in-app 40-frame batch evaluator with raw and parsed JSON output.
+- A measured evaluation report covering quality gates, field accuracy, latency, cost, and failures.
 
-Not implemented yet:
-
-- Formal 40-frame imported-image evaluation.
+The completed results are in
+[`evaluation/EVALUATION_REPORT.md`](evaluation/EVALUATION_REPORT.md). The strict structured
+nameplate baseline is **10/28 fields (35.7%)**. A focused parser fix reached **22/28 (78.6%)** on the
+same frames; the report labels that second number as a regression result, not an unbiased evaluation.
 
 ## Build the React Native app
 
@@ -121,7 +129,10 @@ parser accepts a few common variants such as “name plate” and “name left.�
   `156.4`.
 - Less than `18%` of edge detail in the center region: subject is badly framed.
 
-These are provisional values. They will be tuned against the required 40-frame evaluation set.
+These were the final values used for the documented 40-frame evaluation. Results show that the dark
+gate rejected all 12 low-light cases, while the blur gate rejected 8 of 10 intentionally blurred
+cases. The two false accepts are documented rather than tuning the threshold after seeing the test
+set.
 
 ## Vision model and cost
 
@@ -130,10 +141,11 @@ without a network download, needs no API key, and costs **$0 per job**. TypeScri
 OCR lines to make, model, serial number, and manufacture date, with a confidence score for every
 field. Missing fields are combined across accepted retakes.
 
-Preliminary manual testing is not the final evaluation: individual fields were detected correctly in
-roughly 6 of 10 ordinary full-label attempts, while a sharp, close, well-framed capture extracted all
-four required fields in one attempt. Formal accuracy will be reported only after the 40-frame test
-set exists.
+In the formal baseline, the structured parser matched 10 of 28 eligible nameplate fields (35.7%).
+The raw OCR contained 21 of 28 expected values (75.0%), identifying field association and parsing as
+the main weakness. A focused general parser pass then reached 22 of 28 (78.6%) on the same frames.
+Both runs are retained; see the evaluation report for per-field scores, failures, and the warning
+that the post-fix score is not a fresh held-out evaluation.
 
 ## Alignment preview tradeoff
 

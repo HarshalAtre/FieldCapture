@@ -78,6 +78,8 @@ type DatNativeModule = {
   captureFrame(captureType: string): Promise<string>;
   selectMockCapturedImage(): Promise<string>;
   resetTestCase(): Promise<DatState>;
+  runEvaluationBatch(): Promise<string>;
+  saveEvaluationReport(reportJson: string): Promise<string>;
   stopSession(): Promise<boolean>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
@@ -132,6 +134,8 @@ function App() {
   const [job, setJob] = useState<JobRecord>();
   const [jobLoaded, setJobLoaded] = useState(false);
   const [showJobJson, setShowJobJson] = useState(false);
+  const [batchRunning, setBatchRunning] = useState(false);
+  const [batchResults, setBatchResults] = useState<BatchResult[]>();
   const nameplate = useMemo(
     () => combineNameplateAttempts(nameplateAttempts),
     [nameplateAttempts],
@@ -194,6 +198,31 @@ function App() {
     handledCaptureCount.current = 0;
     pendingDamage.current = undefined;
     setState(nextState);
+  }
+
+  async function runEvaluationBatch() {
+    if (!DatModule) {
+      throw new Error('DAT native bridge is unavailable.');
+    }
+
+    setBatchRunning(true);
+    try {
+      const rawReport = JSON.parse(
+        await DatModule.runEvaluationBatch(),
+      ) as NativeBatchReport;
+      const results = rawReport.results.map(item => ({
+        ...item,
+        nameplate:
+          item.category === 'nameplate' && item.ocrText
+            ? parseNameplate(item.ocrText, item.ocrLinesJson ?? '[]')
+            : undefined,
+      }));
+      const report = {...rawReport, results};
+      await DatModule.saveEvaluationReport(JSON.stringify(report, null, 2));
+      setBatchResults(results);
+    } finally {
+      setBatchRunning(false);
+    }
   }
 
   useEffect(() => {
@@ -428,6 +457,20 @@ function App() {
             onPress={() => resetTestCase().catch(showError)}
           />
         </View>
+        <View style={styles.button}>
+          <Button
+            title={batchRunning ? 'Running 40-frame evaluation...' : 'Run 40-frame evaluation'}
+            disabled={batchRunning}
+            onPress={() => runEvaluationBatch().catch(showError)}
+          />
+        </View>
+        {batchResults ? (
+          <Text style={styles.note}>
+            Evaluation complete: {batchResults.length} frames · accepted{' '}
+            {batchResults.filter(item => item.qualityStatus === 'ACCEPTED').length} · retake{' '}
+            {batchResults.filter(item => item.qualityStatus === 'RETAKE').length}
+          </Text>
+        ) : null}
         <Text style={styles.note}>
           Reset clears the current test result, not the saved job history.
         </Text>
@@ -703,6 +746,34 @@ type ParsedCommand = {
   text?: string;
 };
 
+type NativeBatchItem = {
+  fileName: string;
+  category: 'nameplate' | 'damage' | 'low_light' | 'blur' | 'unknown';
+  qualityStatus: 'ACCEPTED' | 'RETAKE';
+  brightness: number;
+  blur: number;
+  centerDetail: number;
+  issues: string[];
+  latencyMs: number;
+  ocrText?: string;
+  ocrLinesJson?: string;
+  damageType?: string;
+  damageTypeConfidence?: number;
+  damageRoughSize?: string;
+  damageSizeConfidence?: number;
+  damageAreaRatio?: number;
+};
+
+type NativeBatchReport = {
+  generatedAt: string;
+  imageCount: number;
+  results: NativeBatchItem[];
+};
+
+type BatchResult = NativeBatchItem & {
+  nameplate?: NameplateExtraction;
+};
+
 function parseVoiceCommand(transcript: string, confidence: number): ParsedCommand {
   const text = transcript.trim();
   const normalized = text.toLowerCase();
@@ -799,73 +870,133 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
     );
 
   const fieldBeside = (labelPattern: RegExp): ExtractedField => {
-    const label = lines.find(line => labelPattern.test(line.text.trim()));
-    if (!label) {
-      return empty();
+    const labels = lines.filter(line => labelPattern.test(line.text.trim()));
+    for (const label of labels) {
+      const inline = label.text.replace(labelPattern, '').trim();
+      if (isUsefulValue(inline)) {
+        return {value: inline, confidence: 0.9};
+      }
+
+      const labelCenter = (label.top + label.bottom) / 2;
+      const labelHeight = Math.max(1, label.bottom - label.top);
+      const beside = lines
+        .filter(candidate => {
+          if (candidate === label || candidate.left < label.right - 20) {
+            return false;
+          }
+          const candidateCenter = (candidate.top + candidate.bottom) / 2;
+          const candidateHeight = Math.max(1, candidate.bottom - candidate.top);
+          return (
+            Math.abs(candidateCenter - labelCenter) <=
+              Math.max(labelHeight, candidateHeight) &&
+            isUsefulValue(candidate.text.trim())
+          );
+        })
+        .sort((a, b) => a.left - b.left)[0];
+
+      if (beside) {
+        return {value: beside.text.trim(), confidence: 0.85};
+      }
     }
-
-    const inline = label.text.replace(labelPattern, '').trim();
-    if (isUsefulValue(inline)) {
-      return {value: inline, confidence: 0.9};
-    }
-
-    const labelCenter = (label.top + label.bottom) / 2;
-    const labelHeight = Math.max(1, label.bottom - label.top);
-    const beside = lines
-      .filter(candidate => {
-        if (candidate === label || candidate.left < label.right - 20) {
-          return false;
-        }
-        const candidateCenter = (candidate.top + candidate.bottom) / 2;
-        const candidateHeight = Math.max(1, candidate.bottom - candidate.top);
-        return (
-          Math.abs(candidateCenter - labelCenter) <=
-            Math.max(labelHeight, candidateHeight) &&
-          isUsefulValue(candidate.text.trim())
-        );
-      })
-      .sort((a, b) => a.left - b.left)[0];
-
-    return beside
-      ? {value: beside.text.trim(), confidence: 0.85}
-      : empty();
+    return empty();
   };
 
   const modelLabel =
-    /^(?:model(?:\s*(?:no|number))?|s?typ(?:e)?)\.?\s*[:#-]?\s*/i;
+    /^(?:modell?|frame|s?typ(?:e)?|(?:t)?ype)(?:\s*(?:no|number))?\.?\s*[:#-]?\s*/i;
   const serialLabel =
     /^(?:ser(?:ial)?\s*(?:no|number)?|s\/n|n[º°o09]|(?:gear\s+)?(?:unit|unt)\s*(?:no|number)?)\.?\s*[:#-]?\s*/i;
   const manufactureLabel =
-    /^(?:manufactured?|mfg)(?:\s*date)?\.?\s*[:#-]?\s*/i;
+    /^(?:manufactured?|mfg)(?:\s*date)?\.?\s*[:#-]?\s*|^(?:date|hergestellt\s+am)\s*[:#-]?\s*/i;
 
   let model = fieldBeside(modelLabel);
-  const serialNumber = fieldBeside(serialLabel);
+  if (model.value) {
+    model = {
+      ...model,
+      value: model.value.replace(/\s+fab\.?\s*(?:no|number).*$/i, '').trim(),
+    };
+  }
+
+  let serialNumber = fieldBeside(serialLabel);
+  if (!serialNumber.value) {
+    const labelledSerial = lines
+      .map(line =>
+        line.text.match(
+          /(?:ser(?:ial)?\s*(?:no|number)?|s\/n|fab\.?\s*(?:no|number))\.?\s*[:#-]?\s*([A-Z0-9][A-Z0-9-]{1,})/i,
+        ),
+      )
+      .find((match): match is RegExpMatchArray => Boolean(match));
+    if (labelledSerial && !/^(?:no|number)$/i.test(labelledSerial[1])) {
+      serialNumber = {value: labelledSerial[1], confidence: 0.82};
+    }
+  }
+  if (!serialNumber.value) {
+    const longUnlabelledNumber = [...lines]
+      .sort((a, b) => a.top - b.top || a.left - b.left)
+      .map(line => line.text.trim())
+      .find(value => /^\d{7,14}$/.test(value));
+    if (longUnlabelledNumber) {
+      serialNumber = {value: longUnlabelledNumber, confidence: 0.55};
+    }
+  }
+
   let manufactureDate = fieldBeside(manufactureLabel);
+  if (manufactureDate.value) {
+    manufactureDate = {
+      ...manufactureDate,
+      value: manufactureDate.value.replace(/^mai\b/i, 'May'),
+    };
+  }
 
   if (!manufactureDate.value) {
-    const date = text.match(/\b(?:19|20)\d{2}(?:[-/.](?:0?[1-9]|1[0-2]))?(?:[-/.]\d{1,2})?\b/);
-    if (date) {
+    const datedLine = lines.find(line => {
+      const yearIndex = line.text.search(/\b(?:19|20)\d{2}\b/);
+      if (yearIndex < 0) {
+        return false;
+      }
+      const serialIndex = line.text.search(/\b(?:serial|ser\.?|fab\.?)\b/i);
+      return serialIndex < 0 || yearIndex < serialIndex;
+    });
+    const date = datedLine?.text.match(
+      /\b(?:19|20)\d{2}(?:[-/.](?:0?[1-9]|1[0-2]))?(?:[-/.]\d{1,2})?\b/,
+    );
+    if (date?.[0]) {
       manufactureDate = {value: date[0], confidence: 0.65};
     }
   }
 
   const excludedBrandWords =
-    /model|amps|charge|source|frequency|phase|dimensions|serial|pressure|clearance|household|refrigerator/i;
-  const brandLine = lines.find(line => {
-    const value = line.text.trim();
-    return (
-      /^[A-Z][A-Z &.-]{2,29}$/.test(value) &&
-      !excludedBrandWords.test(value)
-    );
-  });
-  let make = brandLine
-    ? {value: brandLine.text.trim(), confidence: 0.75}
-    : empty();
+    /\b(?:model|modell|amps|charge|source|frequency|phase|dimensions|serial|pressure|clearance|household|refrigerator|adapter|input|output|date|mfg|frame|type|navy|made in)\b|motor$|^out$/i;
+  const visuallySortedLines = [...lines].sort(
+    (a, b) => a.top - b.top || a.left - b.left,
+  );
+  const brandLine = visuallySortedLines.find(line => {
+      const value = line.text.trim();
+      return (
+        /^[A-Z][A-Z &.'/-]{2,39}$/i.test(value) &&
+        !/\d/.test(value) &&
+        !excludedBrandWords.test(value)
+      );
+    });
+  let brandValue = brandLine?.text.trim();
+  if (brandLine) {
+    const brandIndex = visuallySortedLines.indexOf(brandLine);
+    const nextLine = visuallySortedLines[brandIndex + 1];
+    const verticalGap = nextLine ? nextLine.top - brandLine.bottom : Number.MAX_VALUE;
+    if (
+      nextLine &&
+      verticalGap <= Math.max(30, brandLine.bottom - brandLine.top) &&
+      /\b(?:corp(?:oration)?|inc|ltd|limited|company|co\.)\b/i.test(nextLine.text) &&
+      !/\d/.test(nextLine.text)
+    ) {
+      brandValue = `${brandValue} ${nextLine.text.trim()}`;
+    }
+  }
+  let make = brandValue ? {value: brandValue, confidence: 0.75} : empty();
 
   // Some older plates put a short Roman-numeral model at the end of the maker line.
-  const makerWithModel = brandLine?.text
-    .trim()
-    .match(/^(.{3,}?)\s+([A-Z]\s+[IVXLCDM]{1,8})$/);
+  const makerWithModel = brandValue?.match(
+    /^(.{3,}?)\s+([A-Z]\s+[IVXLCDM]{1,8})$/,
+  );
   if (makerWithModel) {
     make = {value: makerWithModel[1], confidence: 0.65};
     if (!model.value) {
@@ -874,11 +1005,14 @@ function parseNameplate(text: string, linesJson: string): NameplateExtraction {
   }
 
   if (!model.value) {
-    const compactCodes = lines
-      .flatMap(line => line.text.match(/[A-Z0-9]+(?:[()./-][A-Z0-9.()-]+)+/gi) ?? [])
+    const compactCodes = [...lines]
+      .sort((a, b) => a.top - b.top || a.left - b.left)
+      .filter(line => !/\b(?:input|output|hz|kw|hp|rpm|volt|amp)\b/i.test(line.text))
+      .flatMap(line => line.text.match(/\b[A-Z0-9]+(?:[()./-][A-Z0-9.()-]+)*\b/gi) ?? [])
       .filter(value => /[a-z]/i.test(value) && /\d/.test(value))
+      .filter(value => value.length >= 3 && value.length <= 16)
       .filter(value => !/^(?:19|20)\d{2}$/.test(value))
-      .sort((a, b) => Number(b.includes('(')) - Number(a.includes('(')));
+      .filter(value => !/(?:hz|kw|hp|rpm|v|a|w|min)$/i.test(value));
     if (compactCodes[0]) {
       model = {value: compactCodes[0], confidence: 0.55};
     }
