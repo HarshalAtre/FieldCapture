@@ -55,6 +55,7 @@ Implemented in React Native:
   consensus.
 - Persistent JSON job records, structured notes, captured evidence, and a 12-code draft line-item
   catalog.
+- Persistent offline evidence queue with a free connectivity simulator and automatic upload recovery.
 - Simple offline damage/discoloration and frame-coverage estimates with deliberately low confidence.
 - Accessible test-image evaluation path, clearly separated from DAT camera captures and tagged in
   job evidence.
@@ -63,7 +64,7 @@ Implemented in React Native:
 
 Not implemented yet:
 
-- Formal 40-frame imported-image evaluation and connectivity-restored upload simulation.
+- Formal 40-frame imported-image evaluation.
 
 ## Build the React Native app
 
@@ -141,6 +142,14 @@ an in-stream photo from the same Mock Device feed, compresses it, and crosses th
 video-rate preview would compete with the real capture path and add avoidable CPU, memory, and bridge
 traffic. A production video preview would instead use a dedicated native rendering surface; that is
 outside this small test app's scope.
+
+## Bad-connectivity test
+
+The job screen has a separate upload-connectivity simulator so loss of internet does not incorrectly
+stop the DAT device session. While offline, new evidence remains `pending` inside the job record in
+Android AsyncStorage. That state survives an app restart. Pressing **Restore uploads** changes every
+queued item to `uploaded` and records its upload time. This prototype deliberately simulates the
+back-office acknowledgement instead of depending on a paid or externally hosted server.
 
 ## Review workflow
 

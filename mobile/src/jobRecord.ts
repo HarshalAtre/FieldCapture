@@ -29,6 +29,7 @@ export type Evidence = {
   imageUri: string;
   source?: CaptureSource;
   uploadStatus: 'pending' | 'uploaded';
+  uploadedAt?: string;
   quality: QualitySnapshot;
   fields: Record<string, FieldValue>;
 };
@@ -55,6 +56,8 @@ export type JobRecord = {
   status: 'draft';
   startedAt: string;
   updatedAt: string;
+  uploadConnection: 'online' | 'offline';
+  lastUploadAt?: string;
   evidence: Evidence[];
   notes: FieldNote[];
   draftLineItems: DraftLineItem[];
@@ -83,6 +86,7 @@ export function createJobRecord(): JobRecord {
     status: 'draft',
     startedAt: now,
     updatedAt: now,
+    uploadConnection: 'online',
     evidence: [],
     notes: [],
     draftLineItems: [],
@@ -95,7 +99,17 @@ export async function loadJobRecord(): Promise<JobRecord> {
     return createJobRecord();
   }
   const parsed = JSON.parse(stored) as JobRecord;
-  return parsed.schemaVersion === '1.0' ? parsed : createJobRecord();
+  if (parsed.schemaVersion !== '1.0') {
+    return createJobRecord();
+  }
+  const hasPendingEvidence = parsed.evidence.some(
+    item => item.uploadStatus === 'pending',
+  );
+  return {
+    ...parsed,
+    uploadConnection:
+      parsed.uploadConnection ?? (hasPendingEvidence ? 'offline' : 'online'),
+  };
 }
 
 export async function saveJobRecord(job: JobRecord): Promise<void> {
@@ -116,7 +130,8 @@ export function recordNameplate(
     capturedAt: now,
     imageUri,
     source,
-    uploadStatus: 'pending',
+    uploadStatus: job.uploadConnection === 'online' ? 'uploaded' : 'pending',
+    uploadedAt: job.uploadConnection === 'online' ? now : undefined,
     quality,
     fields,
   };
@@ -163,7 +178,8 @@ export function recordDamage(
     capturedAt: now,
     imageUri,
     source,
-    uploadStatus: 'pending',
+    uploadStatus: job.uploadConnection === 'online' ? 'uploaded' : 'pending',
+    uploadedAt: job.uploadConnection === 'online' ? now : undefined,
     quality,
     fields: {
       room: {value: room, confidence: speechConfidence},
@@ -178,6 +194,29 @@ export function recordDamage(
     updatedAt: now,
     evidence: evidenceList,
     draftLineItems: mapLineItems(evidenceList),
+  };
+}
+
+export function changeUploadConnection(
+  job: JobRecord,
+  connection: 'online' | 'offline',
+): JobRecord {
+  const now = new Date().toISOString();
+  if (connection === 'offline') {
+    return {...job, uploadConnection: connection, updatedAt: now};
+  }
+
+  const hadPendingEvidence = job.evidence.some(item => item.uploadStatus === 'pending');
+  return {
+    ...job,
+    uploadConnection: connection,
+    updatedAt: now,
+    lastUploadAt: hadPendingEvidence ? now : job.lastUploadAt,
+    evidence: job.evidence.map(item =>
+      item.uploadStatus === 'pending'
+        ? {...item, uploadStatus: 'uploaded' as const, uploadedAt: now}
+        : item,
+    ),
   };
 }
 

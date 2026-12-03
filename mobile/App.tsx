@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
+  changeUploadConnection,
   loadJobRecord,
   recordDamage,
   recordNameplate,
@@ -593,11 +594,47 @@ function App() {
           <View style={styles.commandBlock}>
             <Text style={styles.commandTitle}>Current job</Text>
             <Text>Job ID: {job.jobId}</Text>
+            <Text>
+              Upload connection: {job.uploadConnection.toUpperCase()}
+            </Text>
+            <View style={styles.actions}>
+              <View style={styles.actionButton}>
+                <Button
+                  title="Simulate offline"
+                  disabled={job.uploadConnection === 'offline'}
+                  onPress={() =>
+                    setJob(current =>
+                      current ? changeUploadConnection(current, 'offline') : current,
+                    )
+                  }
+                />
+              </View>
+              <View style={styles.actionButton}>
+                <Button
+                  title="Restore uploads"
+                  disabled={job.uploadConnection === 'online'}
+                  onPress={() =>
+                    setJob(current =>
+                      current ? changeUploadConnection(current, 'online') : current,
+                    )
+                  }
+                />
+              </View>
+            </View>
+            <Text style={styles.note}>
+              {job.uploadConnection === 'offline'
+                ? 'New evidence stays queued on this device, including across app restarts.'
+                : 'New evidence uploads immediately; restoring sends every queued capture.'}
+            </Text>
             <Text>Evidence: {job.evidence.length}</Text>
             <Text>Notes: {job.notes.length}</Text>
             <Text>
               Pending uploads:{' '}
               {job.evidence.filter(item => item.uploadStatus === 'pending').length}
+            </Text>
+            <Text>
+              Uploaded evidence:{' '}
+              {job.evidence.filter(item => item.uploadStatus === 'uploaded').length}
             </Text>
             <Text>Draft line items: {job.draftLineItems.length}</Text>
             <Button
