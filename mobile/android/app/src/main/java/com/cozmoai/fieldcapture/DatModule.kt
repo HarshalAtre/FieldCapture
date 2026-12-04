@@ -1,9 +1,13 @@
 package com.cozmoai.fieldcapture
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ActivityEventListener
@@ -62,6 +66,8 @@ class DatModule(
     private val mockDeviceKit = MockDeviceKit.getInstance(context.applicationContext)
     private val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     private val captureMutex = Mutex()
+    private val connectivityManager =
+        context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
     private var registrationState = RegistrationState.UNAVAILABLE
     private var deviceCount = 0
@@ -103,6 +109,19 @@ class DatModule(
     private var error: String? = null
     private var listenerCount = 0
     private var imagePickerPromise: Promise? = null
+    private var networkConnected = hasValidatedInternet()
+
+    private val networkCallback =
+        object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = refreshNetworkState()
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities,
+            ) = refreshNetworkState()
+
+            override fun onLost(network: Network) = refreshNetworkState()
+        }
 
     private var session: DeviceSession? = null
     private var mockGlasses: MockGlasses? = null
@@ -120,6 +139,7 @@ class DatModule(
 
     init {
         context.addActivityEventListener(this)
+        connectivityManager.registerDefaultNetworkCallback(networkCallback)
         scope.launch {
             Wearables.registrationState.collect { state ->
                 registrationState = state
@@ -1161,12 +1181,30 @@ class DatModule(
         speechState = SpeechState.STOPPED
     }
 
+    private fun hasValidatedInternet(): Boolean {
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    private fun refreshNetworkState() {
+        scope.launch {
+            val connected = hasValidatedInternet()
+            if (networkConnected != connected) {
+                networkConnected = connected
+                emitState()
+            }
+        }
+    }
+
     private fun currentState(): WritableMap = Arguments.createMap().apply {
         putString("registrationState", registrationState.name)
         putInt("deviceCount", deviceCount)
         putString("sessionState", sessionState.name)
         putString("streamState", streamState.name)
         putString("speechState", speechState.name)
+        putBoolean("networkConnected", networkConnected)
         putBoolean("mockDeviceReady", mockDeviceReady)
         putBoolean("isSettingUpMock", isSettingUpMock)
         putBoolean("canStartSession", canStartSession())
@@ -1225,6 +1263,7 @@ class DatModule(
 
     override fun invalidate() {
         context.removeActivityEventListener(this)
+        connectivityManager.unregisterNetworkCallback(networkCallback)
         speech?.stop()
         camera?.stop()
         session?.stop()

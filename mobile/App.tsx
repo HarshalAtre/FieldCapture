@@ -29,6 +29,7 @@ type DatState = {
   sessionState: string;
   streamState: string;
   speechState: string;
+  networkConnected?: boolean;
   mockDeviceReady: boolean;
   isSettingUpMock: boolean;
   canStartSession: boolean;
@@ -241,6 +242,18 @@ function App() {
   }, [job, jobLoaded, showError]);
 
   useEffect(() => {
+    if (!jobLoaded || state.networkConnected === undefined) {
+      return;
+    }
+    const connection = state.networkConnected ? 'online' : 'offline';
+    setJob(current =>
+      current && current.uploadConnection !== connection
+        ? changeUploadConnection(current, connection)
+        : current,
+    );
+  }, [jobLoaded, state.networkConnected]);
+
+  useEffect(() => {
     if (!DatModule) {
       setState(current => ({
         ...current,
@@ -419,6 +432,16 @@ function App() {
           <Status label="Session" value={state.sessionState} />
           <Status label="Camera" value={state.streamState} />
           <Status label="Voice" value={state.speechState} />
+          <Status
+            label="Internet"
+            value={
+              state.networkConnected === undefined
+                ? 'CHECKING'
+                : state.networkConnected
+                  ? 'ONLINE'
+                  : 'OFFLINE'
+            }
+          />
         </View>
 
         <Text style={styles.message}>{state.message}</Text>
@@ -657,36 +680,12 @@ function App() {
             <Text style={styles.commandTitle}>Current job</Text>
             <Text>Job ID: {job.jobId}</Text>
             <Text>
-              Upload connection: {job.uploadConnection.toUpperCase()}
+              Internet: {job.uploadConnection.toUpperCase()} (automatic)
             </Text>
-            <View style={styles.actions}>
-              <View style={styles.actionButton}>
-                <Button
-                  title="Simulate offline"
-                  disabled={job.uploadConnection === 'offline'}
-                  onPress={() =>
-                    setJob(current =>
-                      current ? changeUploadConnection(current, 'offline') : current,
-                    )
-                  }
-                />
-              </View>
-              <View style={styles.actionButton}>
-                <Button
-                  title="Restore uploads"
-                  disabled={job.uploadConnection === 'online'}
-                  onPress={() =>
-                    setJob(current =>
-                      current ? changeUploadConnection(current, 'online') : current,
-                    )
-                  }
-                />
-              </View>
-            </View>
             <Text style={styles.note}>
               {job.uploadConnection === 'offline'
-                ? 'New evidence stays queued on this device, including across app restarts.'
-                : 'New evidence uploads immediately; restoring sends every queued capture.'}
+                ? 'New evidence stays queued across app restarts. Restore Wi-Fi or mobile data to retry automatically.'
+                : 'Network available. Any pending evidence is restored automatically.'}
             </Text>
             <Text>Evidence: {job.evidence.length}</Text>
             <Text>Notes: {job.notes.length}</Text>

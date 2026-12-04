@@ -25,7 +25,7 @@ Everything in this prototype is free to build and run. No paid API or trial is c
 - Extract nameplate fields offline with bundled ML Kit OCR and combine evidence across retakes.
 - Flag possible damage with deliberately low-confidence type and frame-coverage estimates.
 - Persist structured job records, notes, evidence, and draft line items.
-- Queue evidence while offline and upload it when simulated connectivity returns.
+- Queue evidence while offline and restore it automatically when validated Android connectivity returns.
 - Run the reproducible 40-frame original-capture evaluation from a labelled developer tool.
 - Show a low-rate preview from the same DAT stream to align mock captures.
 - Build a directly installable Android release APK.

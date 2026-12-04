@@ -70,7 +70,7 @@ Implemented in React Native:
   consensus.
 - Persistent JSON job records, structured notes, captured evidence, and a 12-code draft line-item
   catalog.
-- Persistent offline evidence queue with a free connectivity simulator and automatic upload recovery.
+- Persistent offline evidence queue driven by real Android connectivity with automatic recovery.
 - Simple offline damage/discoloration and frame-coverage estimates with deliberately low confidence.
 - Explicit `possible damage`/`no clear damage` wording so a completed heuristic is not presented as
   confirmed damage detection.
@@ -176,11 +176,16 @@ outside this small test app's scope.
 
 ## Bad-connectivity test
 
-The job screen has a separate upload-connectivity simulator so loss of internet does not incorrectly
-stop the DAT device session. While offline, new evidence remains `pending` inside the job record in
-Android AsyncStorage. That state survives an app restart. Pressing **Restore uploads** changes every
-queued item to `uploaded` and records its upload time. This prototype deliberately simulates the
-back-office acknowledgement instead of depending on a paid or externally hosted server.
+Android `ConnectivityManager` reports whether the phone has validated internet without coupling
+internet loss to the DAT device session. With Wi-Fi and mobile data disabled, new evidence remains
+`pending` in the AsyncStorage job record and survives an app restart. Restoring either connection
+automatically replays every queued item, records its upload time, and updates the UI without a
+button. The prototype still records a local simulated back-office acknowledgement rather than
+depending on a paid or externally hosted server.
+
+Manually verified on the release APK on 4 December 2026: the app changed to offline when Wi-Fi and
+mobile data were disabled, retained pending damage evidence across an app restart, and automatically
+cleared the pending queue when validated internet returned.
 
 ## Review workflow
 
