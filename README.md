@@ -14,6 +14,41 @@ The active app is the React Native project in [`mobile/`](mobile/README.md):
 The repository keeps mobile code under `mobile/` so later local-server and evaluation tools can live
 beside it without mixing JavaScript, Python, and dataset files.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Tech[Technician] -->|voice and point-of-view scene| Glasses[Meta glasses]
+    Phone[Phone camera and microphone] --> Mock[Mock Device Kit]
+    Glasses --> DAT[Meta DAT 1.0.1]
+    Mock --> DAT
+
+    subgraph Android[Android application]
+        subgraph Native[Kotlin native layer]
+            DAT --> Bridge[DatModule bridge]
+            Bridge --> Capture[Session, speech and camera capture]
+            Capture --> Analysis[Quality gate, ML Kit OCR and damage heuristic]
+        end
+
+        subgraph ReactNative[React Native and TypeScript]
+            UI[Technician UI and state controls]
+            Commands[Voice command and OCR field parsers]
+            Job[Job schema and line-item mapper]
+            Queue[Offline evidence queue]
+        end
+
+        Bridge <-->|actions and state events| UI
+        Analysis -->|OCR, quality and damage fields| Commands
+        UI --> Commands --> Job --> Queue
+        Job <--> Store[(AsyncStorage job record)]
+        Queue <--> Store
+    end
+
+    Queue -->|simulated upload acknowledgement| BackOffice[Back-office boundary]
+    TestSet[Original 40-frame test set] -->|developer evaluation path| Analysis
+    Commands --> Reports[Raw and parsed evaluation JSON]
+```
+
 ## Constraints
 
 - The project must cost **$0** to build and run.
