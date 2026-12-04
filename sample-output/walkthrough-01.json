@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0",
+  "jobId": "walkthrough-20261203-0749",
+  "status": "draft",
+  "startedAt": "2026-12-03T07:49:06.267Z",
+  "updatedAt": "2026-12-03T10:46:17.639Z",
+  "uploadConnection": "online",
+  "lastUploadAt": "2026-12-03T10:46:17.639Z",
+  "evidence": [
+    {
+      "id": "damage-1796284146271",
+      "kind": "damage",
+      "capturedAt": "2026-12-03T07:49:06.267Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796284146174.heic",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T10:46:17.639Z",
+      "quality": {
+        "brightness": 129.67005208333333,
+        "blur": 1179.5893355924056,
+        "centerDetail": 0.3514513624357936
+      },
+      "fields": {
+        "room": {"value": "kitchen", "confidence": 0},
+        "surface": {"value": "North wall", "confidence": 0},
+        "damageType": {"value": "visible surface discoloration", "confidence": 0.48},
+        "roughSize": {"value": "large (~81% of frame)", "confidence": 0.45}
+      }
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-1796284198571",
+      "createdAt": "2026-12-03T07:49:58.571Z",
+      "text": "subfloor soft by cabinet",
+      "confidence": 0,
+      "fields": {
+        "category": {"value": "material condition", "confidence": 0.75},
+        "subject": {"value": "subfloor", "confidence": 0.8},
+        "condition": {"value": "soft", "confidence": 0.8},
+        "location": {"value": "cabinet", "confidence": 0}
+      }
+    }
+  ],
+  "draftLineItems": [
+    {
+      "code": "INS-MOISTURE",
+      "description": "Inspect and document moisture",
+      "unit": "each",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    },
+    {
+      "code": "DEM-DRYWALL",
+      "description": "Remove damaged drywall",
+      "unit": "sq ft",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    },
+    {
+      "code": "RPL-DRYWALL",
+      "description": "Replace drywall",
+      "unit": "sq ft",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    },
+    {
+      "code": "FIN-PAINT",
+      "description": "Prime and paint surface",
+      "unit": "sq ft",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    }
+  ]
+}

@@ -92,6 +92,10 @@ tuning on the formal set. A clearly labelled same-dataset parser regression reac
 The one-page hardware and SDK assessment is in
 [`research/RESEARCH_MEMO.md`](research/RESEARCH_MEMO.md).
 
+I included three JSON job records in [`sample-output/`](sample-output/README.md). They contain real
+captured values recovered from the app and are grouped into timestamp-based test walkthroughs; the
+derivation is documented so the samples are not presented as independently persisted jobs.
+
 ## Setup in under 10 minutes
 
 On a clean Android development machine, setup takes less than 10 minutes once the standard Android

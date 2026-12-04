@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "1.0",
+  "jobId": "walkthrough-20261203-1829",
+  "status": "draft",
+  "startedAt": "2026-12-03T18:29:41.227Z",
+  "updatedAt": "2026-12-03T18:44:22.944Z",
+  "uploadConnection": "online",
+  "evidence": [
+    {
+      "id": "damage-1796322581227",
+      "kind": "damage",
+      "capturedAt": "2026-12-03T18:29:41.227Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796322581202.heic",
+      "source": "mock_phone_camera",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T18:29:41.227Z",
+      "quality": {"brightness": 122.07921875, "blur": 814.4790608070565, "centerDetail": 0.5374967525330242},
+      "fields": {
+        "room": {"value": "kitchen", "confidence": 0.5},
+        "surface": {"value": "North wall", "confidence": 0.5},
+        "damageType": {"value": "visible surface discoloration", "confidence": 0.48},
+        "roughSize": {"value": "large (~43% of frame)", "confidence": 0.45}
+      }
+    },
+    {
+      "id": "damage-1796322789587",
+      "kind": "damage",
+      "capturedAt": "2026-12-03T18:33:09.587Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796322789484.heic",
+      "source": "mock_phone_camera",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T18:33:09.587Z",
+      "quality": {"brightness": 126.37692708333333, "blur": 801.8299999197926, "centerDetail": 0.49776814672092945},
+      "fields": {
+        "room": {"value": "Hall", "confidence": 0.5},
+        "surface": {"value": "North", "confidence": 0.5},
+        "damageType": {"value": "visible surface discoloration", "confidence": 0.48},
+        "roughSize": {"value": "large (~55% of frame)", "confidence": 0.45}
+      }
+    },
+    {
+      "id": "damage-1796322903470",
+      "kind": "damage",
+      "capturedAt": "2026-12-03T18:35:03.468Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796322903420.heic",
+      "source": "mock_phone_camera",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T18:35:03.468Z",
+      "quality": {"brightness": 128.46020833333333, "blur": 691.2107488906404, "centerDetail": 0.5559692089165845},
+      "fields": {
+        "room": {"value": "kitchen", "confidence": 0.5},
+        "surface": {"value": "north wall", "confidence": 0.5},
+        "damageType": {"value": "visible surface discoloration", "confidence": 0.48},
+        "roughSize": {"value": "medium (~23% of frame)", "confidence": 0.45}
+      }
+    },
+    {
+      "id": "damage-1796322967207",
+      "kind": "damage",
+      "capturedAt": "2026-12-03T18:36:07.207Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796322967157.heic",
+      "source": "mock_phone_camera",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T18:36:07.207Z",
+      "quality": {"brightness": 124.7840625, "blur": 724.6205529585125, "centerDetail": 0.6117798376242782},
+      "fields": {
+        "room": {"value": "kitchen", "confidence": 0.5},
+        "surface": {"value": "north wall", "confidence": 0.5},
+        "damageType": {"value": "visible surface discoloration", "confidence": 0.48},
+        "roughSize": {"value": "large (~35% of frame)", "confidence": 0.45}
+      }
+    },
+    {
+      "id": "damage-1796323043746",
+      "kind": "damage",
+      "capturedAt": "2026-12-03T18:37:23.745Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796323043689.heic",
+      "source": "mock_phone_camera",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T18:37:23.745Z",
+      "quality": {"brightness": 127.33713541666667, "blur": 756.4660755354415, "centerDetail": 0.5929481935764335},
+      "fields": {
+        "room": {"value": "Kitchen", "confidence": 0.5},
+        "surface": {"value": "North wall", "confidence": 0.5},
+        "damageType": {"value": "possible water staining or dark discoloration", "confidence": 0.58},
+        "roughSize": {"value": "medium (~21% of frame)", "confidence": 0.45}
+      }
+    },
+    {
+      "id": "damage-1796323462944",
+      "kind": "damage",
+      "capturedAt": "2026-12-03T18:44:22.944Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796323462920.heic",
+      "source": "mock_phone_camera",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T18:44:22.944Z",
+      "quality": {"brightness": 123.53291666666667, "blur": 759.5388898882532, "centerDetail": 0.5930479495826411},
+      "fields": {
+        "room": {"value": "kitchen", "confidence": 0.5},
+        "surface": {"value": "North wall", "confidence": 0.5},
+        "damageType": {"value": "visible surface discoloration", "confidence": 0.48},
+        "roughSize": {"value": "large (~30% of frame)", "confidence": 0.45}
+      }
+    }
+  ],
+  "notes": [],
+  "draftLineItems": [
+    {"code": "INS-MOISTURE", "description": "Inspect and document moisture", "unit": "each", "reason": "Drafted from captured damage evidence; quantity requires review.", "confidence": 0.55},
+    {"code": "DRY-AIRMOVER", "description": "Air mover", "unit": "day", "reason": "Drafted from captured damage evidence; quantity requires review.", "confidence": 0.55},
+    {"code": "DRY-DEHUM", "description": "Dehumidifier", "unit": "day", "reason": "Drafted from captured damage evidence; quantity requires review.", "confidence": 0.55},
+    {"code": "DEM-DRYWALL", "description": "Remove damaged drywall", "unit": "sq ft", "reason": "Drafted from captured damage evidence; quantity requires review.", "confidence": 0.55},
+    {"code": "RPL-DRYWALL", "description": "Replace drywall", "unit": "sq ft", "reason": "Drafted from captured damage evidence; quantity requires review.", "confidence": 0.55},
+    {"code": "FIN-PAINT", "description": "Prime and paint surface", "unit": "sq ft", "reason": "Drafted from captured damage evidence; quantity requires review.", "confidence": 0.55}
+  ]
+}

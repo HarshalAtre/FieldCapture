@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0",
+  "jobId": "walkthrough-20261203-2041",
+  "status": "draft",
+  "startedAt": "2026-12-03T20:41:22.455Z",
+  "updatedAt": "2026-12-04T05:21:13.427Z",
+  "uploadConnection": "online",
+  "lastUploadAt": "2026-12-04T05:21:13.427Z",
+  "evidence": [
+    {
+      "id": "nameplate-primary",
+      "kind": "nameplate",
+      "capturedAt": "2026-12-03T20:41:22.455Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796330482273.jpg",
+      "source": "imported_test_image",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-03T20:41:22.455Z",
+      "quality": {
+        "brightness": 153.64600290697675,
+        "blur": 9620.570182400525,
+        "centerDetail": 0.32624117407859227
+      },
+      "fields": {
+        "make": {"value": "vivO", "confidence": 0.75},
+        "model": {"value": "V9082H0A0-IN", "confidence": 0.9},
+        "serialNumber": {"value": "315B25308403DAA2", "confidence": 0.9},
+        "manufactureDate": {"value": null, "confidence": 0},
+        "needsRetake": true,
+        "missingFields": ["manufacture date"],
+        "attempts": 1
+      }
+    },
+    {
+      "id": "damage-1796361629148",
+      "kind": "damage",
+      "capturedAt": "2026-12-04T05:20:29.148Z",
+      "imageUri": "file:///data/user/0/com.cozmoai.fieldcapture/files/captures/capture-1796361629095.jpg",
+      "source": "imported_test_image",
+      "uploadStatus": "uploaded",
+      "uploadedAt": "2026-12-04T05:21:13.427Z",
+      "quality": {
+        "brightness": 111.70034722222222,
+        "blur": 346.17511889407996,
+        "centerDetail": 0.2024999848595878
+      },
+      "fields": {
+        "room": {"value": "kitchen", "confidence": 0.5},
+        "surface": {"value": "North wall", "confidence": 0.5},
+        "damageType": {"value": "visible surface discoloration", "confidence": 0.48},
+        "roughSize": {"value": "medium (~17% of frame)", "confidence": 0.45}
+      }
+    }
+  ],
+  "notes": [],
+  "draftLineItems": [
+    {
+      "code": "INS-MOISTURE",
+      "description": "Inspect and document moisture",
+      "unit": "each",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    },
+    {
+      "code": "DEM-DRYWALL",
+      "description": "Remove damaged drywall",
+      "unit": "sq ft",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    },
+    {
+      "code": "RPL-DRYWALL",
+      "description": "Replace drywall",
+      "unit": "sq ft",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    },
+    {
+      "code": "FIN-PAINT",
+      "description": "Prime and paint surface",
+      "unit": "sq ft",
+      "reason": "Drafted from captured damage evidence; quantity requires review.",
+      "confidence": 0.55
+    }
+  ]
+}
