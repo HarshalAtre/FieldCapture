@@ -74,6 +74,9 @@ structured nameplate accuracy was only **2/29 fields (6.9%)**, while normalized 
 tuning on the formal set. A clearly labelled same-dataset parser regression reached **20/29
 (69.0%)**; the held-out 6.9% score remains preserved.
 
+The one-page hardware and SDK assessment is in
+[`research/RESEARCH_MEMO.md`](research/RESEARCH_MEMO.md).
+
 ## Build the React Native app
 
 Requirements:
