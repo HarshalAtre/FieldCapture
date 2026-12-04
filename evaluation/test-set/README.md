@@ -8,9 +8,9 @@ The formal evaluation set contains exactly 40 original household captures:
 | `self-captured-20` | 0 | 0 | 10 | 10 | 20 |
 | **Total** | **10** | **10** | **10** | **10** | **40** |
 
-The project owner captured the quality-gate frames from a fixed position. The owner's brother
-captured the label and wall frames in the family home as an accessibility accommodation. The owner
-had permission to use every photographed object and surface. No people are intentionally included.
+I captured the quality-gate frames from a fixed position. My brother captured the label and wall
+frames in my family home as an accessibility accommodation. I had permission to use every
+photographed object and surface. No people are intentionally included.
 
 Ground truth and provenance were written before running the formal batch. Actual app outputs belong
 in the evaluation results and must never replace the pre-declared values.

@@ -1,7 +1,7 @@
 # FieldCapture self-captured quality-gate set
 
-These 20 frames were captured by the project owner from a fixed/home position on 3 December 2026.
-They provide original test data without requiring travel:
+I captured these 20 frames from a fixed position at home on 3 December 2026. They provide original
+test data without requiring travel:
 
 - `B01`-`B10`: intentionally motion-blurred or defocused frames.
 - `L03`-`L12`: low-light frames ranging from dim to very dark.

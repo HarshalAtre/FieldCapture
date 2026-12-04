@@ -20,13 +20,13 @@ The run processed the 40 frames declared before evaluation:
 
 | Category | Frames | Capture method |
 | --- | ---: | --- |
-| Nameplate | 10 | Original household captures by the project owner's brother |
-| Damage | 10 | Original household captures by the project owner's brother |
-| Low light | 10 | Original fixed-position captures by the project owner |
-| Intentionally blurred | 10 | Original fixed-position captures by the project owner |
+| Nameplate | 10 | Original household captures by my brother |
+| Damage | 10 | Original household captures by my brother |
+| Low light | 10 | Original fixed-position captures by me |
+| Intentionally blurred | 10 | Original fixed-position captures by me |
 | **Total** | **40** | **All original and used with household permission** |
 
-Family assistance was an accessibility accommodation for the project owner's locomotor disability.
+My brother's assistance was an accessibility accommodation for my locomotor disability.
 No people are intentionally shown. The source filenames and pre-declared ground truth are stored
 beside the frames in [`test-set`](test-set/README.md).
 
