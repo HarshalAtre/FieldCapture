@@ -18,35 +18,15 @@ beside it without mixing JavaScript, Python, and dataset files.
 
 ```mermaid
 flowchart LR
-    Tech[Technician] -->|voice and point-of-view scene| Glasses[Meta glasses]
-    Phone[Phone camera and microphone] --> Mock[Mock Device Kit]
-    Glasses --> DAT[Meta DAT 1.0.1]
-    Mock --> DAT
+    Tech[Technician] --> Device[Meta glasses or Mock Device]
+    Device --> Bridge[Kotlin DAT bridge]
+    Bridge --> Analysis[On-device capture and analysis]
+    Analysis --> App[React Native workflow]
+    App --> Record[(Job record and offline queue)]
+    Record --> BackOffice[Back-office boundary]
 
-    subgraph Android[Android application]
-        subgraph Native[Kotlin native layer]
-            DAT --> Bridge[DatModule bridge]
-            Bridge --> Capture[Session, speech and camera capture]
-            Capture --> Analysis[Quality gate, ML Kit OCR and damage heuristic]
-        end
-
-        subgraph ReactNative[React Native and TypeScript]
-            UI[Technician UI and state controls]
-            Commands[Voice command and OCR field parsers]
-            Job[Job schema and line-item mapper]
-            Queue[Offline evidence queue]
-        end
-
-        Bridge <-->|actions and state events| UI
-        Analysis -->|OCR, quality and damage fields| Commands
-        UI --> Commands --> Job --> Queue
-        Job <--> Store[(AsyncStorage job record)]
-        Queue <--> Store
-    end
-
-    Queue -->|simulated upload acknowledgement| BackOffice[Back-office boundary]
-    TestSet[Original 40-frame test set] -->|developer evaluation path| Analysis
-    Commands --> Reports[Raw and parsed evaluation JSON]
+    TestSet[Original 40-frame test set] -.-> Analysis
+    App -.-> Reports[Evaluation reports]
 ```
 
 ## Constraints
