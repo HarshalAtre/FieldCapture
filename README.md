@@ -3,6 +3,17 @@
 I built FieldCapture as an Android prototype that turns a technician's hands-free walkthrough into
 a structured job record. It uses Meta's Wearables Device Access Toolkit (DAT) and Mock Device Kit.
 
+## Submission deliverables
+
+| Deliverable | Location |
+| --- | --- |
+| Code | [`mobile/`](mobile/README.md), with the complete implementation history in this repository |
+| README | This page: setup, architecture, decisions, limitations, costs, and my two-week plan |
+| Demo video | [3:03 full walkthrough on Google Drive](https://drive.google.com/file/d/14VmCSfTeFJlDl1QSvc0kEt11u5Hss9Iv/view?usp=sharing) |
+| Evaluation report | [`evaluation/EVALUATION_REPORT.md`](evaluation/EVALUATION_REPORT.md), backed by the [`40-frame test set`](evaluation/test-set/README.md) |
+| Research memo | [`research/RESEARCH_MEMO.md`](research/RESEARCH_MEMO.md) |
+| Three sample job records | [`sample-output/`](sample-output/README.md) |
+
 ## Implementation
 
 My app is the React Native project in [`mobile/`](mobile/README.md):
